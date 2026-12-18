@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#name_taken","title":"The name is taken","status":409,"code":"name_taken","detail":"The name equals a text of another user; object names it.","requestId":"[..]","object":{"kind":"user","id":"1","name":"alice"},"errors":[],"details":{"name":"ALICE"}}

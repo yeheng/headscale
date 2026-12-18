@@ -1,0 +1,100 @@
+{
+  "Node": {
+    "ID": 1,
+    "StableID": "1",
+    "Name": "golden-1.tailnet.internal.",
+    "User": 1,
+    "Key": "nodekey:180623781aec3af5ff460a703e7ab0eb44ae6fafa086593d496d1534f1955f6e",
+    "DiscoKey": "discokey:db8245cf1d3d3549dc45831f790af6b4a6cfd53524c5b8a3eecc9de5e72c1378",
+    "Addresses": [
+      "100.64.0.1/32",
+      "fd7a:115c:a1e0::1/128"
+    ],
+    "AllowedIPs": [
+      "100.64.0.1/32",
+      "fd7a:115c:a1e0::1/128"
+    ],
+    "Hostinfo": {
+      "Hostname": "golden-1",
+      "Services": [
+        {
+          "Proto": "peerapi-dns-proxy",
+          "Port": 1
+        }
+      ]
+    },
+    "Created": "2026-12-04T16:00:10.885097Z",
+    "MachineAuthorized": true,
+    "CapMap": {
+      "default-auto-update": [
+        false
+      ],
+      "https://tailscale.com/cap/file-sharing": [],
+      "https://tailscale.com/cap/is-admin": [],
+      "https://tailscale.com/cap/ssh": [],
+      "ssh-env-vars": []
+    }
+  },
+  "DERPMap": {
+    "Regions": {
+      "900": {
+        "RegionID": 900,
+        "RegionCode": "test",
+        "RegionName": "Test Region",
+        "Nodes": [
+          {
+            "Name": "900a",
+            "RegionID": 900,
+            "HostName": "derp.test.invalid",
+            "IPv4": "192.0.2.1",
+            "STUNPort": 3478,
+            "DERPPort": 443
+          }
+        ]
+      }
+    }
+  },
+  "DNSConfig": {
+    "Domains": [
+      "tailnet.internal"
+    ],
+    "Proxied": true,
+    "ExitNodeFilteredSet": [
+      ".tailnet.internal"
+    ]
+  },
+  "Domain": "127.0.0.1",
+  "PacketFilters": {
+    "base": [
+      {
+        "SrcIPs": [
+          "100.64.0.0/10",
+          "fd7a:115c:a1e0::/48"
+        ],
+        "DstPorts": [
+          {
+            "IP": "*",
+            "Ports": {
+              "First": 0,
+              "Last": 65535
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "UserProfiles": [
+    {
+      "ID": 1,
+      "LoginName": "alice",
+      "DisplayName": "alice"
+    }
+  ],
+  "SSHPolicy": {
+    "rules": []
+  },
+  "ControlTime": "2026-12-05T00:00:10.885709+08:00",
+  "Debug": {
+    "DisableLogTail": true
+  }
+}

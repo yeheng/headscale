@@ -1,0 +1,25 @@
+[package]
+name = "headscale"
+version = "0.1.0"
+edition = "2024"
+publish = false
+description = "Front door for `headscale`: Rust owns the entry point, the original answers what is not ported yet"
+
+[[bin]]
+name = "headscale"
+path = "src/main.rs"
+
+[dependencies]
+# The gated units, used by the server as it grows (ADR-017).
+capver-rs = { path = "../capver-rs" }
+util-rs = { path = "../util-rs" }
+dns-rs = { path = "../dns-rs" }
+# The control-protocol crate: its key_file answers `generate private-key`.
+control-rs = { path = "../control-rs" }
+# The state crate: its policy check answers `check policy`.
+state-rs = { path = "../state-rs" }
+
+[dev-dependencies]
+regex = "1"
+
+[workspace]

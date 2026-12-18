@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#not_found","title":"The resource does not exist","status":404,"code":"not_found","detail":"Nothing has this ID. An auth ID is hskey-authreq- and 24 lower-case hex digits.","requestId":"[..]","object":null,"errors":[],"details":{}}

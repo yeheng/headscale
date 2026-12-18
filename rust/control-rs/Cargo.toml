@@ -1,0 +1,101 @@
+[package]
+name = "control-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+description = "The Tailscale control-protocol server: /key, the /ts2021 upgrade, the Noise tunnel and the /machine routes"
+
+[lib]
+name = "control_rs"
+path = "src/lib.rs"
+
+[[bin]]
+name = "control-rs-server"
+path = "src/bin/control_rs_server.rs"
+
+[dependencies]
+# --- the wire types ----------------------------------------------------------
+tailcfg-rs = { path = "../tailcfg-rs" }
+
+# --- tailscale-rs (reused) ---------------------------------------------------
+# The Noise IK responder (ts_noise::ik::ReceivedHandshake) and the session.
+ts_noise = "0.7.1"
+# The record layer: BiCodec frames the records and holds the nonces.
+ts_control_noise = "0.7.1"
+# The key types and their wire encodings.
+ts_keys = { version = "0.7.1", features = ["serde"] }
+# A direct dependency only so a key pair can be rebuilt from raw bytes, the
+# way the app loads the server's noise_private.key.
+x25519-dalek = { version = "3.0.0-pre.6", features = [
+    "getrandom",
+    "reusable_secrets",
+    "static_secrets",
+    "zeroize",
+] }
+
+# --- the runtime -------------------------------------------------------------
+tokio = { version = "1", features = [
+    "rt-multi-thread",
+    "net",
+    "io-util",
+    "macros",
+    "time",
+    "sync",
+    "signal",
+] }
+tokio-util = { version = "0.7", features = ["codec"] }
+bytes = "1"
+
+hyper = { version = "1", features = ["server", "http1", "http2"] }
+hyper-util = { version = "0.1", features = ["tokio"] }
+http-body-util = "0.1"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+base64 = "0.22"
+zstd = "0.13"
+# The zstd context's parameters, so the frames carry a CRC32 like the ones
+# the Go original writes.
+zstd-safe = { version = "7.4.2", default-features = false, features = [
+    "std",
+    "arrays",
+] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+tracing = "0.1"
+# The demo server's log: the protocol's own lines at debug, the rest at info.
+tracing-subscriber = { version = "0.3", features = ["env-filter", "fmt", "std"] }
+thiserror = "2"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["test-util"] }
+# The tests are the HTTP/2 client inside the tunnel.
+hyper = { version = "1", features = ["client", "http2"] }
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+missing_errors_doc = "allow"
+missing_panics_doc = "allow"
+must_use_candidate = "allow"
+struct_excessive_bools = "allow"
+too_many_lines = "allow"
+cast_possible_truncation = "allow"
+cast_sign_loss = "allow"
+cast_precision_loss = "allow"
+similar_names = "allow"
+unused_self = "allow"
+future_not_send = "allow"
+needless_pass_by_value = "allow"
+
+[lints.rust]
+unused_lifetimes = "warn"
+trivial_numeric_casts = "warn"
+
+[workspace]
+
+[profile.dev]
+# The crypto crates are slow in an unoptimised build; the evidence script
+# always runs the release build.
+opt-level = 1

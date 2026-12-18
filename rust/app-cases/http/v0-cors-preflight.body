@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#method_not_allowed","title":"The method is not allowed on this path","status":405,"code":"method_not_allowed","detail":"This path does not take OPTIONS.","requestId":"[..]","object":null,"errors":[],"details":{}}

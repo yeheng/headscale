@@ -1,0 +1,6 @@
+[args]
+"completion"
+"fish"
+
+[exit]
+code = 0

@@ -1,0 +1,181 @@
+{
+  "Version": "1.106.3-t7e9999a53",
+  "TUN": false,
+  "BackendState": "Running",
+  "HaveNodeKey": true,
+  "AuthURL": "",
+  "TailscaleIPs": [
+    "100.64.0.3",
+    "fd7a:115c:a1e0::3"
+  ],
+  "Self": {
+    "ID": "3",
+    "NodeID": 3,
+    "PublicKey": "nodekey:2b4ae8664f1f155572fd64a6c7dbd5bd88aca93aad5f51104e48da1889a00157",
+    "HostName": "golden-1",
+    "DNSName": "golden-1.tailnet.internal.",
+    "OS": "macOS",
+    "UserID": 1,
+    "TailscaleIPs": [
+      "100.64.0.3",
+      "fd7a:115c:a1e0::3"
+    ],
+    "AllowedIPs": [
+      "100.64.0.3/32",
+      "fd7a:115c:a1e0::3/128"
+    ],
+    "Addrs": [
+      "192.168.83.250:62433",
+      "192.168.97.0:62433",
+      "192.168.107.0:62433",
+      "192.168.139.3:62433"
+    ],
+    "CurAddr": "",
+    "Relay": "test",
+    "PeerRelay": "",
+    "RxBytes": 0,
+    "TxBytes": 0,
+    "Created": "2026-12-04T07:09:53.758743Z",
+    "LastWrite": "0001-01-01T00:00:00Z",
+    "LastSeen": "0001-01-01T00:00:00Z",
+    "LastHandshake": "0001-01-01T00:00:00Z",
+    "Online": true,
+    "ExitNode": false,
+    "ExitNodeOption": false,
+    "Active": false,
+    "PeerAPIURL": [
+      "http://100.64.0.3:34152",
+      "http://[fd7a:115c:a1e0::3]:34152"
+    ],
+    "TaildropTarget": 0,
+    "NoFileSharingReason": "",
+    "Capabilities": [
+      "HTTPS://TAILSCALE.COM/s/DEPRECATED-NODE-CAPS#see-https://github.com/tailscale/tailscale/issues/11508",
+      "default-auto-update",
+      "https://tailscale.com/cap/file-sharing",
+      "https://tailscale.com/cap/is-admin",
+      "https://tailscale.com/cap/ssh",
+      "ssh-env-vars"
+    ],
+    "CapMap": {
+      "default-auto-update": [
+        false
+      ],
+      "https://tailscale.com/cap/file-sharing": [],
+      "https://tailscale.com/cap/is-admin": [],
+      "https://tailscale.com/cap/ssh": [],
+      "ssh-env-vars": []
+    },
+    "InNetworkMap": true,
+    "InMagicSock": false,
+    "InEngine": false
+  },
+  "Health": [],
+  "MagicDNSSuffix": "tailnet.internal",
+  "CurrentTailnet": {
+    "Name": "127.0.0.1",
+    "StableID": "",
+    "MagicDNSSuffix": "tailnet.internal",
+    "MagicDNSEnabled": true
+  },
+  "CertDomains": null,
+  "ExtraRecords": null,
+  "Peer": {
+    "nodekey:9a81d37c6bd1f920d5b383a87dc090d6e173d0372f7164499a341a0b32d7253b": {
+      "ID": "1",
+      "NodeID": 1,
+      "PublicKey": "nodekey:9a81d37c6bd1f920d5b383a87dc090d6e173d0372f7164499a341a0b32d7253b",
+      "HostName": "golden-2",
+      "DNSName": "golden-2.tailnet.internal.",
+      "OS": "",
+      "UserID": 1,
+      "TailscaleIPs": [
+        "100.64.0.1",
+        "fd7a:115c:a1e0::1"
+      ],
+      "AllowedIPs": [
+        "100.64.0.1/32",
+        "fd7a:115c:a1e0::1/128",
+        "10.0.0.0/8",
+        "192.168.0.0/24"
+      ],
+      "PrimaryRoutes": [
+        "10.0.0.0/8",
+        "192.168.0.0/24"
+      ],
+      "Addrs": null,
+      "CurAddr": "",
+      "Relay": "",
+      "PeerRelay": "",
+      "RxBytes": 0,
+      "TxBytes": 0,
+      "Created": "2026-12-04T07:09:51.639223Z",
+      "LastWrite": "0001-01-01T00:00:00Z",
+      "LastSeen": "2026-12-04T15:09:51.63911+08:00",
+      "LastHandshake": "0001-01-01T00:00:00Z",
+      "Online": false,
+      "ExitNode": false,
+      "ExitNodeOption": false,
+      "Active": false,
+      "PeerAPIURL": null,
+      "TaildropTarget": 5,
+      "NoFileSharingReason": "",
+      "InNetworkMap": true,
+      "InMagicSock": false,
+      "InEngine": false
+    },
+    "nodekey:cab2284c121ef78c45d2e2bea1951855f85445d218fcfc6863b4dc9a45820c0f": {
+      "ID": "2",
+      "NodeID": 2,
+      "PublicKey": "nodekey:cab2284c121ef78c45d2e2bea1951855f85445d218fcfc6863b4dc9a45820c0f",
+      "HostName": "golden-3",
+      "DNSName": "golden-3.tailnet.internal.",
+      "OS": "",
+      "UserID": 2147455555,
+      "TailscaleIPs": [
+        "100.64.0.2",
+        "fd7a:115c:a1e0::2"
+      ],
+      "AllowedIPs": [
+        "100.64.0.2/32",
+        "fd7a:115c:a1e0::2/128"
+      ],
+      "Tags": [
+        "tag:server"
+      ],
+      "Addrs": null,
+      "CurAddr": "",
+      "Relay": "",
+      "PeerRelay": "",
+      "RxBytes": 0,
+      "TxBytes": 0,
+      "Created": "2026-12-04T07:09:52.109316Z",
+      "LastWrite": "0001-01-01T00:00:00Z",
+      "LastSeen": "2026-12-04T15:09:52.109184+08:00",
+      "LastHandshake": "0001-01-01T00:00:00Z",
+      "Online": false,
+      "ExitNode": false,
+      "ExitNodeOption": false,
+      "Active": false,
+      "PeerAPIURL": null,
+      "TaildropTarget": 5,
+      "NoFileSharingReason": "",
+      "InNetworkMap": true,
+      "InMagicSock": false,
+      "InEngine": false
+    }
+  },
+  "User": {
+    "1": {
+      "ID": 1,
+      "LoginName": "alice",
+      "DisplayName": "alice"
+    },
+    "2147455555": {
+      "ID": 2147455555,
+      "LoginName": "tagged-devices",
+      "DisplayName": "Tagged Devices"
+    }
+  },
+  "ClientVersion": null
+}

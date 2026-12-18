@@ -1,0 +1,2 @@
+GET /key?v=100 -> 400
+unsupported client version

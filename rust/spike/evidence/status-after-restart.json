@@ -1,0 +1,92 @@
+{
+  "Version": "1.106.3-t7e9999a53",
+  "TUN": false,
+  "BackendState": "Running",
+  "HaveNodeKey": true,
+  "AuthURL": "",
+  "TailscaleIPs": [
+    "100.64.0.1",
+    "fd7a:115c:a1e0::1"
+  ],
+  "Self": {
+    "ID": "1",
+    "NodeID": 1,
+    "PublicKey": "nodekey:88edcedc568562efd9d036ea8a36af036cf795057c8582cf68cfee47165eea73",
+    "HostName": "spike-1",
+    "DNSName": "spike-1.tailnet.internal.",
+    "OS": "macOS",
+    "UserID": 1,
+    "TailscaleIPs": [
+      "100.64.0.1",
+      "fd7a:115c:a1e0::1"
+    ],
+    "AllowedIPs": [
+      "100.64.0.1/32",
+      "fd7a:115c:a1e0::1/128"
+    ],
+    "Addrs": [
+      "192.168.83.250:58887",
+      "192.168.97.0:58887",
+      "192.168.107.0:58887",
+      "192.168.139.3:58887"
+    ],
+    "CurAddr": "",
+    "Relay": "spike",
+    "PeerRelay": "",
+    "RxBytes": 0,
+    "TxBytes": 0,
+    "Created": "2026-12-04T04:17:46.180899Z",
+    "LastWrite": "0001-01-01T00:00:00Z",
+    "LastSeen": "0001-01-01T00:00:00Z",
+    "LastHandshake": "0001-01-01T00:00:00Z",
+    "Online": true,
+    "ExitNode": false,
+    "ExitNodeOption": false,
+    "Active": false,
+    "PeerAPIURL": [
+      "http://100.64.0.1:58436",
+      "http://[fd7a:115c:a1e0::1]:58436"
+    ],
+    "TaildropTarget": 0,
+    "NoFileSharingReason": "",
+    "Capabilities": [
+      "HTTPS://TAILSCALE.COM/s/DEPRECATED-NODE-CAPS#see-https://github.com/tailscale/tailscale/issues/11508",
+      "default-auto-update",
+      "https://tailscale.com/cap/file-sharing",
+      "https://tailscale.com/cap/is-admin",
+      "https://tailscale.com/cap/ssh",
+      "ssh-env-vars"
+    ],
+    "CapMap": {
+      "default-auto-update": [
+        "false"
+      ],
+      "https://tailscale.com/cap/file-sharing": [],
+      "https://tailscale.com/cap/is-admin": [],
+      "https://tailscale.com/cap/ssh": [],
+      "ssh-env-vars": []
+    },
+    "InNetworkMap": true,
+    "InMagicSock": false,
+    "InEngine": false
+  },
+  "Health": [],
+  "MagicDNSSuffix": "tailnet.internal",
+  "CurrentTailnet": {
+    "Name": "127.0.0.1",
+    "StableID": "",
+    "MagicDNSSuffix": "tailnet.internal",
+    "MagicDNSEnabled": true
+  },
+  "CertDomains": null,
+  "ExtraRecords": null,
+  "Peer": null,
+  "User": {
+    "1": {
+      "ID": 1,
+      "LoginName": "spike@example.com",
+      "DisplayName": "spike"
+    }
+  },
+  "ClientVersion": null
+}

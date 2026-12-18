@@ -1,0 +1,7 @@
+[args]
+"check"
+"policy"
+"missing.hujson"
+
+[exit]
+code = 1

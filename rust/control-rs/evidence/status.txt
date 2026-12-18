@@ -1,0 +1,4 @@
+100.64.0.1  golden-1  alice  macOS  -  
+
+# Health check:
+#     - Tailscale could not connect to the 'Test Region' relay server. Your Internet connection might be down, or the server might be temporarily unavailable.

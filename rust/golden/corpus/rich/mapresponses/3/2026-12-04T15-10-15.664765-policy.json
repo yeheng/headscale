@@ -1,0 +1,218 @@
+{
+  "Node": {
+    "ID": 3,
+    "StableID": "3",
+    "Name": "golden-1.tailnet.internal.",
+    "User": 1,
+    "Key": "nodekey:2b4ae8664f1f155572fd64a6c7dbd5bd88aca93aad5f51104e48da1889a00157",
+    "DiscoKey": "discokey:4ee6deea1d3ca37cebe2e9634cbd0432fe32b764e8d1ac295c3be8bdacf2db35",
+    "Addresses": [
+      "100.64.0.3/32",
+      "fd7a:115c:a1e0::3/128"
+    ],
+    "AllowedIPs": [
+      "100.64.0.3/32",
+      "fd7a:115c:a1e0::3/128"
+    ],
+    "Endpoints": [
+      "192.168.83.250:62433",
+      "192.168.97.0:62433",
+      "192.168.107.0:62433",
+      "192.168.139.3:62433"
+    ],
+    "HomeDERP": 900,
+    "Hostinfo": {
+      "Hostname": "golden-1",
+      "Services": [
+        {
+          "Proto": "peerapi4",
+          "Port": 34152
+        },
+        {
+          "Proto": "peerapi6",
+          "Port": 34152
+        },
+        {
+          "Proto": "peerapi-dns-proxy",
+          "Port": 1
+        }
+      ]
+    },
+    "Created": "2026-12-04T07:09:53.758743Z",
+    "MachineAuthorized": true,
+    "CapMap": {
+      "default-auto-update": [
+        false
+      ],
+      "https://tailscale.com/cap/file-sharing": [],
+      "https://tailscale.com/cap/is-admin": [],
+      "https://tailscale.com/cap/ssh": [],
+      "ssh-env-vars": []
+    }
+  },
+  "PeersChanged": [
+    {
+      "ID": 1,
+      "StableID": "1",
+      "Name": "golden-2.tailnet.internal.",
+      "User": 1,
+      "Key": "nodekey:9a81d37c6bd1f920d5b383a87dc090d6e173d0372f7164499a341a0b32d7253b",
+      "Addresses": [
+        "100.64.0.1/32",
+        "fd7a:115c:a1e0::1/128"
+      ],
+      "AllowedIPs": [
+        "100.64.0.1/32",
+        "fd7a:115c:a1e0::1/128",
+        "10.0.0.0/8",
+        "192.168.0.0/24"
+      ],
+      "Hostinfo": {
+        "Hostname": "golden-2"
+      },
+      "Created": "2026-12-04T07:09:51.639223Z",
+      "PrimaryRoutes": [
+        "10.0.0.0/8",
+        "192.168.0.0/24"
+      ],
+      "LastSeen": "2026-12-04T15:09:51.63911+08:00",
+      "Online": false
+    },
+    {
+      "ID": 2,
+      "StableID": "2",
+      "Name": "golden-3.tailnet.internal.",
+      "User": 2147455555,
+      "Key": "nodekey:cab2284c121ef78c45d2e2bea1951855f85445d218fcfc6863b4dc9a45820c0f",
+      "Addresses": [
+        "100.64.0.2/32",
+        "fd7a:115c:a1e0::2/128"
+      ],
+      "AllowedIPs": [
+        "100.64.0.2/32",
+        "fd7a:115c:a1e0::2/128"
+      ],
+      "Hostinfo": {
+        "Hostname": "golden-3"
+      },
+      "Created": "2026-12-04T07:09:52.109316Z",
+      "Tags": [
+        "tag:server"
+      ],
+      "LastSeen": "2026-12-04T15:09:52.109184+08:00",
+      "Online": false
+    },
+    {
+      "ID": 4,
+      "StableID": "4",
+      "Name": "golden-4.tailnet.internal.",
+      "User": 2,
+      "Key": "nodekey:f639dfd178073b2a83336ec204ffee1f48a61b50491b9142db02ac67add95a33",
+      "DiscoKey": "discokey:6f8f618b04091bbd2164c5de09da1c3d06b210b21d5cdf038a7c49f9d331d627",
+      "Addresses": [
+        "100.64.0.4/32",
+        "fd7a:115c:a1e0::4/128"
+      ],
+      "AllowedIPs": [
+        "100.64.0.4/32",
+        "fd7a:115c:a1e0::4/128"
+      ],
+      "Endpoints": [
+        "192.168.83.250:62131",
+        "192.168.97.0:62131",
+        "192.168.107.0:62131",
+        "192.168.139.3:62131"
+      ],
+      "HomeDERP": 900,
+      "Hostinfo": {
+        "OS": "macOS",
+        "Hostname": "golden-4",
+        "Services": [
+          {
+            "Proto": "peerapi4",
+            "Port": 37067
+          },
+          {
+            "Proto": "peerapi6",
+            "Port": 37067
+          }
+        ]
+      },
+      "Created": "2026-12-04T07:10:03.372Z",
+      "Cap": 152,
+      "Online": true
+    }
+  ],
+  "PacketFilters": {
+    "base": [
+      {
+        "SrcIPs": [
+          "100.64.0.1",
+          "100.64.0.3",
+          "100.64.0.4",
+          "fd7a:115c:a1e0::1",
+          "fd7a:115c:a1e0::3",
+          "fd7a:115c:a1e0::4"
+        ],
+        "DstPorts": [
+          {
+            "IP": "*",
+            "Ports": {
+              "First": 0,
+              "Last": 65535
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "UserProfiles": [
+    {
+      "ID": 1,
+      "LoginName": "alice",
+      "DisplayName": "alice"
+    },
+    {
+      "ID": 2,
+      "LoginName": "bob",
+      "DisplayName": "bob"
+    },
+    {
+      "ID": 2147455555,
+      "LoginName": "tagged-devices",
+      "DisplayName": "Tagged Devices"
+    }
+  ],
+  "SSHPolicy": {
+    "rules": [
+      {
+        "principals": [
+          {
+            "nodeIP": "100.64.0.1"
+          },
+          {
+            "nodeIP": "100.64.0.3"
+          },
+          {
+            "nodeIP": "fd7a:115c:a1e0::1"
+          },
+          {
+            "nodeIP": "fd7a:115c:a1e0::3"
+          }
+        ],
+        "sshUsers": {
+          "*": "=",
+          "0": "",
+          "root": "root"
+        },
+        "action": {
+          "accept": true,
+          "allowAgentForwarding": true,
+          "allowLocalPortForwarding": true,
+          "allowRemotePortForwarding": true
+        }
+      }
+    ]
+  },
+  "ControlTime": "2026-12-04T15:10:15.664554+08:00"
+}

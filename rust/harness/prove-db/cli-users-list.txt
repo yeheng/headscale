@@ -1,0 +1,4 @@
+ID  NAME   DISPLAY NAME   EMAIL              PROVIDER  COUNT  NODES
+1   alice  -              -                  local     1      fake-1
+2   bob    -              -                  local     0
+3   carol  Carol Danvers  carol@example.com  local     1      carol-laptop

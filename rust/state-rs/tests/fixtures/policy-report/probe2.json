@@ -1,0 +1,186 @@
+{
+ "derp unknown": {
+  "text": "{\"derpMap\":{\"bogus\":1}}",
+  "out": "{\"policyErrors\":[{\"message\":\"unknown field: \\\"bogus\\\"\",\"line\":1,\"column\":21}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "derp region key bad": {
+  "text": "{\"derpMap\":{\"Regions\":{\"x\":null}}}",
+  "out": "{\"policyErrors\":[{\"message\":\"invalid syntax\",\"line\":1,\"column\":28}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "derp region unknown": {
+  "text": "{\"derpMap\":{\"Regions\":{\"900\":{\"bogus\":1}}}}",
+  "out": "{\"policyErrors\":[{\"line\":1,\"column\":39,\"message\":\"unknown field: \\\"bogus\\\"\"}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "derp home unknown": {
+  "text": "{\"derpMap\":{\"HomeParams\":{\"bogus\":1}}}",
+  "out": "{\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"unknown field: \\\"bogus\\\"\",\"line\":1,\"column\":35}],\"policyErrorCount\":1,\"failedTests\":[]}"
+ },
+ "derp home score key": {
+  "text": "{\"derpMap\":{\"HomeParams\":{\"RegionScore\":{\"x\":1}}}}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"invalid syntax\",\"line\":1,\"column\":46}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "derp home score val": {
+  "text": "{\"derpMap\":{\"HomeParams\":{\"RegionScore\":{\"900\":\"x\"}}}}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":48}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "derp null region": {
+  "text": "{\"derpMap\":{\"Regions\":{\"900\":null}}}",
+  "out": "ok 0"
+ },
+ "derp region num": {
+  "text": "{\"derpMap\":{\"Regions\":5}}",
+  "out": "{\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":23}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "derp regionid str": {
+  "text": "{\"derpMap\":{\"Regions\":{\"900\":{\"RegionID\":\"x\"}}}}",
+  "out": "{\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":42}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "null struct auto": {
+  "text": "{\"autoApprovers\":null}",
+  "out": "ok 0"
+ },
+ "null struct acl": {
+  "text": "{\"acls\":[null]}",
+  "out": "ok 0"
+ },
+ "null ssh": {
+  "text": "{\"ssh\":[null]}",
+  "out": "{\"policyErrors\":[{\"line\":null,\"column\":null,\"message\":\"[ssh] action must be specified\"},{\"message\":\"[ssh] users must be specified\",\"line\":null,\"column\":null}],\"policyErrorCount\":2,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "null tests": {
+  "text": "{\"tests\":[null]}",
+  "out": "{\"policyErrors\":[{\"message\":\"tests[0]: test entry must have at least one of \\\"accept\\\" or \\\"deny\\\"\",\"line\":1,\"column\":11}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":1}"
+ },
+ "null sshTests": {
+  "text": "{\"sshTests\":[null]}",
+  "out": "{\"policyErrors\":[{\"message\":\"sshTests[0]: SSH tests entry must have a non-empty src\",\"line\":1,\"column\":14},{\"message\":\"sshTests[0]: SSH tests entry must have at least one dst\",\"line\":1,\"column\":14}],\"policyErrorCount\":2,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":1}"
+ },
+ "null groups": {
+  "text": "{\"groups\":null}",
+  "out": "ok 0"
+ },
+ "null hosts": {
+  "text": "{\"hosts\":null}",
+  "out": "ok 0"
+ },
+ "null tagowners": {
+  "text": "{\"tagOwners\":null}",
+  "out": "ok 0"
+ },
+ "null grants": {
+  "text": "{\"grants\":null}",
+  "out": "ok 0"
+ },
+ "null nodeattrs": {
+  "text": "{\"nodeAttrs\":null}",
+  "out": "ok 0"
+ },
+ "null derp": {
+  "text": "{\"derpMap\":null}",
+  "out": "ok 0"
+ },
+ "null randomize": {
+  "text": "{\"randomizeClientPort\":null}",
+  "out": "ok 0"
+ },
+ "null ownerval": {
+  "text": "{\"tagOwners\":{\"tag:a\":[null]}}",
+  "out": "{\"policyErrors\":[{\"message\":\"invalid owner format: \\\"\\\"\",\"line\":1,\"column\":24}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "null autoapprover": {
+  "text": "{\"autoApprovers\":{\"exitNode\":[null]}}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"invalid auto approver format: \\\"\\\"\",\"line\":1,\"column\":31}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "null alias": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[null],\"dst\":[\"*:*\"]}]}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"unknown host \\\"\\\"\",\"line\":null,\"column\":null}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "null ip": {
+  "text": "{\"grants\":[{\"src\":[\"*\"],\"dst\":[\"*\"],\"ip\":[null]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"type not supported: <nil>\",\"line\":1,\"column\":43}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "null attr": {
+  "text": "{\"nodeAttrs\":[{\"target\":[\"*\"],\"attr\":[null]}]}",
+  "out": "ok 0"
+ },
+ "null ippool": {
+  "text": "{\"nodeAttrs\":[{\"target\":[\"*\"],\"ipPool\":[null]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"nodeAttrs ipPool requires the IP allocator (https://github.com/juanfont/headscale/issues/2912)\",\"line\":null,\"column\":null},{\"message\":\"nodeAttrs ipPool must be within 100.64.0.0/10: \\\"invalid Prefix\\\"\",\"line\":null,\"column\":null}],\"policyErrorCount\":2,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "null proto": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"proto\":null,\"src\":[\"*\"],\"dst\":[\"*:*\"]}]}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"invalid protocol number: \\\"null\\\" must be a known protocol name or valid protocol number 0-255\",\"line\":1,\"column\":37}],\"policyErrorCount\":1}"
+ },
+ "null action": {
+  "text": "{\"acls\":[{\"action\":null,\"src\":[\"*\"],\"dst\":[\"*:*\"]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"action=\\\"null\\\" is not supported: invalid ACL action\",\"line\":1,\"column\":20}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "null ssh action": {
+  "text": "{\"ssh\":[{\"action\":null}]}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"\\\"null\\\" is not a valid action\",\"line\":1,\"column\":19}],\"policyErrorCount\":1}"
+ },
+ "null ssh user": {
+  "text": "{\"ssh\":[{\"action\":\"accept\",\"users\":[null]}]}",
+  "out": "{\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"[ssh] user \\\"\\\" is not valid\",\"line\":null,\"column\":null}],\"policyErrorCount\":1,\"failedTests\":[]}"
+ },
+ "null test src": {
+  "text": "{\"tests\":[{\"src\":null}]}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":1,\"policyErrors\":[{\"column\":11,\"message\":\"tests[0]: test entry must have at least one of \\\"accept\\\" or \\\"deny\\\"\",\"line\":1}],\"policyErrorCount\":1}"
+ },
+ "null accept": {
+  "text": "{\"tests\":[{\"src\":\"a@\",\"accept\":[null]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"tests[0]: accept \\\"\\\": hostport must contain a colon\",\"line\":1,\"column\":11}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":1}"
+ },
+ "lastis via str": {
+  "text": "{\"grants\":[{\"src\":[\"*\"],\"dst\":[\"*\"],\"via\":\"tag:a\"}]}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":43}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "via num": {
+  "text": "{\"grants\":[{\"src\":[\"*\"],\"dst\":[\"*\"],\"via\":[5]}]}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"via can only be a tag\",\"line\":1,\"column\":44}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "via null": {
+  "text": "{\"grants\":[{\"src\":[\"*\"],\"dst\":[\"*\"],\"via\":[null]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"via can only be a tag\",\"line\":1,\"column\":44}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "dup map badval": {
+  "text": "{\"tagOwners\":{\"tag:a\":[],\"tag:a\":5}}",
+  "out": "{\"policyErrors\":[{\"message\":\"\\\"tag:a\\\" is named twice in the same object; name it once\",\"line\":1,\"column\":26}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "dup struct badval": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"action\":5}]}",
+  "out": "{\"policyErrors\":[{\"line\":1,\"column\":29,\"message\":\"\\\"action\\\" is named twice in the same object; name it once\"}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "dup src": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[\"*\"],\"src\":5}]}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"line\":1,\"column\":41,\"message\":\"\\\"src\\\" is named twice in the same object; name it once\"}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "group dup key": {
+  "text": "{\"groups\":{\"group:a\":[],\"group:a\":[]}}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"\\\"group:a\\\" is named twice in the same object; name it once\",\"line\":1,\"column\":25}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "hosts dup key": {
+  "text": "{\"hosts\":{\"h\":\"1.2.3.4\",\"h\":\"1.2.3.4\"}}",
+  "out": "{\"policyErrors\":[{\"message\":\"\\\"h\\\" is named twice in the same object; name it once\",\"line\":1,\"column\":25}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "app dup key": {
+  "text": "{\"grants\":[{\"src\":[\"*\"],\"dst\":[\"*\"],\"app\":{\"example.com/cap\":[],\"example.com/cap\":[]}}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"\\\"example.com/cap\\\" is named twice in the same object; name it once\",\"line\":1,\"column\":65}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "app payload dup": {
+  "text": "{\"grants\":[{\"src\":[\"*\"],\"dst\":[\"*\"],\"app\":{\"example.com/cap\":[{\"a\":1,\n\"a\":2}]}}]}",
+  "out": "{\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"\\\"a\\\" is named twice in the same object; name it once\",\"line\":2,\"column\":1}],\"policyErrorCount\":1,\"failedTests\":[]}"
+ },
+ "host aliases in sshSrc trim": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[\" bad:host \"],\"dst\":[\"*:*\"]}]}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"column\":36,\"message\":\"invalid alias format: \\\"bad:host\\\"\",\"line\":1}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "unknown field after known": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"bogus\":1}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"unknown field: \\\"bogus\\\"\",\"line\":1,\"column\":37}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "protocol null": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"proto\":null,\"src\":[\"*\"],\"dst\":[\"*:*\"]}]}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"line\":1,\"column\":37,\"message\":\"invalid protocol number: \\\"null\\\" must be a known protocol name or valid protocol number 0-255\"}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ }
+}

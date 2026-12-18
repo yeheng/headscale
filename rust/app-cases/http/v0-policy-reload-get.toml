@@ -1,0 +1,20 @@
+[request]
+method = "GET"
+path = "/api/headscale/v0/policy/reload"
+
+[request.headers]
+Authorization = "Bearer hskey-api-0123456789ab-00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+
+[response]
+status = 405
+optional_headers = []
+
+[response.headers]
+allow = "POST"
+content-security-policy = "frame-ancestors 'none'"
+content-type = "application/problem+json"
+headscale-commit = "f0c10b2"
+headscale-version = "v0.29.1-0.20261203200604-f0c10b2a80a6+dirty"
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

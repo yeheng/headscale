@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#tags_required","title":"Tags are required","status":422,"code":"tags_required","detail":"A node needs at least one tag; the API cannot give a tagged node back to a user.","requestId":"[..]","object":null,"errors":[],"details":{}}

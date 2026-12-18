@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#not_found","title":"The resource does not exist","status":404,"code":"not_found","detail":"No user has this ID.","requestId":"[..]","object":{"kind":"user","id":"999","name":""},"errors":[],"details":{}}

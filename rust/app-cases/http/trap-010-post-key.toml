@@ -1,0 +1,14 @@
+[request]
+method = "POST"
+path = "/key?v=-7"
+
+[response]
+status = 405
+optional_headers = []
+
+[response.headers]
+allow = "GET"
+content-security-policy = "frame-ancestors 'none'"
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

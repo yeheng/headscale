@@ -1,0 +1,18 @@
+{
+  "User": {
+    "ID": 1,
+    "DisplayName": "spike",
+    "Created": "2026-12-04T04:17:46.180899000Z"
+  },
+  "Login": {
+    "ID": 1,
+    "Provider": "",
+    "LoginName": "spike@example.com",
+    "DisplayName": "spike"
+  },
+  "NodeKeyExpired": false,
+  "MachineAuthorized": true,
+  "AuthURL": "",
+  "NodeKeySignature": null,
+  "Error": ""
+}

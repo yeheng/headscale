@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#unsupported_media_type","title":"The body is not JSON","status":415,"code":"unsupported_media_type","detail":"Send the body as application/json, a PATCH as application/merge-patch+json, or another media type the operation lists.","requestId":"[..]","object":null,"errors":[],"details":{}}

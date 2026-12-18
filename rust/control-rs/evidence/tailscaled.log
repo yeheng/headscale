@@ -1,0 +1,506 @@
+2026/12/05 00:00:10 Program starting: v1.106.3-t7e9999a53, Go 1.27.4: []string{"/opt/homebrew/bin/tailscaled", "--tun=userspace-networking", "--socket=/var/folders/84/k3p54csx2pbc_8mh04_7l2040000gn/T/tmp.2hPD0eS1WK/tailscaled.sock", "--state=/var/folders/84/k3p54csx2pbc_8mh04_7l2040000gn/T/tmp.2hPD0eS1WK/tailscaled.state", "--verbose=1"}
+2026/12/05 00:00:10 LogID: 04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36
+2026/12/05 00:00:10 logpolicy: using system state directory "/Users/yeheng/.local/share/tailscale"
+2026/12/05 00:00:10 dns: using *dns.darwinConfigurator
+2026/12/05 00:00:10 dns down: scutil remove State:/Network/Service/FF457792-79C0-4A25-8392-D875BBEACCA6/DNS: Permission denied
+2026/12/05 00:00:10 wgengine.NewUserspaceEngine(tun "userspace-networking") ...
+2026/12/05 00:00:10 using fake (no-op) tun device
+2026/12/05 00:00:10 using fake (no-op) OS network configurator
+2026/12/05 00:00:10 using fake (no-op) DNS configurator
+2026/12/05 00:00:10 dns: using dns.noopManager
+2026/12/05 00:00:10 link state: interfaces.State{defaultRoute=en0 ifs={bridge100:[192.168.139.3/23 fd07:b51a:cc66:0:a617:db5e:ab7:e9f1/64 llu6] bridge101:[192.168.97.0/24 llu6] bridge102:[192.168.107.0/24 llu6] en0:[192.168.50.133/24 llu6] utun0:[100.82.93.36/32 fd7a:115c:a1e0::1701:5d24/128 llu6]} v4=true v6=true}
+2026/12/05 00:00:10 magicsock: peermtu: peer MTU status is false
+2026/12/05 00:00:10 magicsock: disco key = d:db8245cf1d3d3549
+2026/12/05 00:00:10 Creating WireGuard device...
+2026/12/05 00:00:10 Bringing WireGuard device up...
+2026/12/05 00:00:10 Bringing router up...
+2026/12/05 00:00:10 warning: fakeRouter.Up: not implemented.
+2026/12/05 00:00:10 Clearing router settings...
+2026/12/05 00:00:10 warning: fakeRouter.Set: not implemented.
+2026/12/05 00:00:10 Starting network monitor...
+2026/12/05 00:00:10 Engine created.
+2026/12/05 00:00:10 pm: migrating "_daemon" profile to new format
+2026/12/05 00:00:10 logpolicy: using system state directory "/Users/yeheng/.local/share/tailscale"
+2026/12/05 00:00:10 linkChange: in state NoState; PAC or proxyConfig changed; updating routes
+2026/12/05 00:00:10 netmap packet filter: (not ready yet)
+2026/12/05 00:00:10 got LocalBackend in 14ms
+2026/12/05 00:00:10 Start
+2026/12/05 00:00:10 ipnext: active extensions: captiveportal, exitnodehealth, acme, portlist, posture, clientupdate, conn25, connreject, favorites, relayserver, routecheck, serviceclientprefs, taildrop
+2026/12/05 00:00:10 TPM: error opening: TPM not supported on this platform
+2026/12/05 00:00:10 {"Hostinfo":{"IPNVersion":"1.106.3-t7e9999a53","BackendLogID":"04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36","OS":"macOS","OSVersion":"27.2.1","Package":"tailscaled","Hostname":"yeheng-MacBook-Pro","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.4","Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}}
+2026/12/05 00:00:10 profile data directory: profile not found
+2026/12/05 00:00:10 control: HostInfo: {"IPNVersion":"1.106.3-t7e9999a53","BackendLogID":"04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36","OS":"macOS","OSVersion":"27.2.1","Package":"tailscaled","Hostname":"yeheng-MacBook-Pro","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.4","Services":[{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+2026/12/05 00:00:10 Backend: logs: be:04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36 fe:
+2026/12/05 00:00:10 control: authRoutine: loggedIn=false; goal=nil paused=false
+2026/12/05 00:00:10 control: mapRoutine: loggedIn=false
+2026/12/05 00:00:10 Switching ipn state NoState -> NeedsLogin (WantRunning=false, nm=false)
+2026/12/05 00:00:10 blockEngineUpdates(true)
+2026/12/05 00:00:10 magicsock: peermtu: peer MTU status is false
+2026/12/05 00:00:10 wgengine: Reconfig: configuring router
+2026/12/05 00:00:10 warning: fakeRouter.Set: not implemented.
+2026/12/05 00:00:10 health(warnable=wantrunning-false): error: Tailscale is stopped.
+2026/12/05 00:00:10 wgengine: Reconfig: user dialer
+2026/12/05 00:00:10 wgengine: Reconfig: configuring DNS
+2026/12/05 00:00:10 dns: Set: {DefaultResolvers:[] Routes:{} SearchDomains:[] Hosts:0}
+2026/12/05 00:00:10 dns: Resolvercfg: {Routes:{} Hosts:0 LocalDomains:[]}
+2026/12/05 00:00:10 dns: OScfg: {}
+2026/12/05 00:00:10 wgengine: Reconfig done
+2026/12/05 00:00:10 localapi: [POST] /localapi/v0/check-prefs
+2026/12/05 00:00:10 localapi: [POST] /localapi/v0/start
+2026/12/05 00:00:10 control: client.Shutdown ...
+2026/12/05 00:00:10 control: mapRoutine: context done.
+2026/12/05 00:00:10 control: mapRoutine: exiting
+2026/12/05 00:00:10 control: updateRoutine: exiting
+2026/12/05 00:00:10 control: authRoutine: context done.
+2026/12/05 00:00:10 control: authRoutine: exiting
+2026/12/05 00:00:10 control: Client.Shutdown done.
+2026/12/05 00:00:10 Start
+2026/12/05 00:00:10 {"Hostinfo":{"IPNVersion":"1.106.3-t7e9999a53","BackendLogID":"04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36","OS":"macOS","OSVersion":"27.2.1","Package":"tailscaled","Hostname":"yeheng-MacBook-Pro","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.4","Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}}
+2026/12/05 00:00:10 Start: updated prefs: Prefs{ra=false dns=true want=true statefulFiltering=false url="http://127.0.0.1:18080" host="golden-1" update=check Persist=nil}, reason: [opts.UpdatePrefs]
+2026/12/05 00:00:10 generating new machine key
+2026/12/05 00:00:10 machine key written to store
+2026/12/05 00:00:10 profile data directory: profile not found
+2026/12/05 00:00:10 control: HostInfo: {"IPNVersion":"1.106.3-t7e9999a53","BackendLogID":"04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36","OS":"macOS","OSVersion":"27.2.1","Package":"tailscaled","Hostname":"golden-1","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.4","Services":[{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+2026/12/05 00:00:10 Backend: logs: be:04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36 fe:
+2026/12/05 00:00:10 control: authRoutine: loggedIn=false; goal=nil paused=false
+2026/12/05 00:00:10 Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+2026/12/05 00:00:10 blockEngineUpdates(true)
+2026/12/05 00:00:10 magicsock: peermtu: peer MTU status is false
+2026/12/05 00:00:10 wgengine: Reconfig done
+2026/12/05 00:00:10 health(warnable=warming-up): error: Tailscale is starting. Please wait.
+2026/12/05 00:00:10 control: mapRoutine: loggedIn=false
+2026/12/05 00:00:10 health(warnable=wantrunning-false): ok
+2026/12/05 00:00:10 localapi: [POST] /localapi/v0/login-interactive
+2026/12/05 00:00:10 StartLoginInteractiveAs("yeheng"): url=false
+2026/12/05 00:00:10 control: client.Login(2)
+2026/12/05 00:00:10 control: mapRoutine: context done.
+2026/12/05 00:00:10 control: mapRoutine: loggedIn=false
+2026/12/05 00:00:10 control: authRoutine: context done.
+2026/12/05 00:00:10 control: authRoutine: loggedIn=false; wantLoggedIn=true
+2026/12/05 00:00:10 control: direct.TryLogin(flags=2)
+2026/12/05 00:00:10 control: LoginInteractive -> regen=true
+2026/12/05 00:00:10 control: doLogin(regen=true, hasUrl=false)
+2026/12/05 00:00:10 control: control server key from http://127.0.0.1:18080: ts2021=[ik2xn], legacy=
+2026/12/05 00:00:10 control: Generating a new nodekey.
+2026/12/05 00:00:10 control: RegisterReq: onode= node=[GAYje] fup=false nks=false
+2026/12/05 00:00:10 control: creating new noise client
+2026/12/05 00:00:10 control: setting empty HTTPS port with http scheme and private host 127.0.0.1
+2026/12/05 00:00:10 control: RegisterReq: got response; nodeKeyExpired=false, machineAuthorized=true; authURL=false
+2026/12/05 00:00:10 control: No AuthURL
+2026/12/05 00:00:10 control: sendStatus: authRoutine-success: loggedIn=true inMapPoll=false
+2026/12/05 00:00:10 control: restartMap: synced=false
+2026/12/05 00:00:10 control: authRoutine: loggedIn=true; goal=nil paused=false
+2026/12/05 00:00:10 control: mapRoutine: context done.
+2026/12/05 00:00:10 control: mapRoutine: loggedIn=true
+2026/12/05 00:00:10 control: PollNetMap: stream=true ep=[]
+2026/12/05 00:00:10 blockEngineUpdates(false)
+2026/12/05 00:00:10 authReconfig: netmap not yet valid. Skipping.
+2026/12/05 00:00:10 control: PollNetMap: stream=false ep=[]
+2026/12/05 00:00:10 authReconfig: netmap not yet valid. Skipping.
+2026/12/05 00:00:10 control: successful lite map update in 0s
+2026/12/05 00:00:10 {"controltime":"2026-12-04T16:00:10.885709Z"}
+2026/12/05 00:00:10 control: new network map (periodic):
+netmap: self: [GAYje] auth=machine-authorized u=alice [100.64.0.1/32 fd7a:115c:a1e0::1/128]
+2026/12/05 00:00:10 control: mapRoutine: netmap received: loggedIn=true inMapPoll=true
+2026/12/05 00:00:10 control: sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+2026/12/05 00:00:10 taildrop: Taildrop disabled; no state directory
+2026/12/05 00:00:10 taildrop: no Taildrop directory configured
+2026/12/05 00:00:10 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/05 00:00:10 magicsock: new contact: control-netmap usec=402021 cached=false
+2026/12/05 00:00:10 active login: alice
+2026/12/05 00:00:10 netmap packet filter: 1 filters
+2026/12/05 00:00:10 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/05 00:00:10 Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+2026/12/05 00:00:10 monitor: gateway and self IP changed: gw=192.168.50.1 self=192.168.50.133
+2026/12/05 00:00:10 shouldUseOneCGNATRoute: macOS automatic=true
+2026/12/05 00:00:10 magicsock: SetPrivateKey called (init)
+2026/12/05 00:00:10 magicsock: peermtu: peer MTU status is false
+2026/12/05 00:00:10 wgengine: Reconfig: configuring router
+2026/12/05 00:00:10 warning: fakeRouter.Set: not implemented.
+2026/12/05 00:00:10 wgengine: Reconfig: user dialer
+2026/12/05 00:00:10 tsdial: bart table size: 2
+2026/12/05 00:00:10 wgengine: Reconfig: configuring DNS
+2026/12/05 00:00:10 dns: Set: {DefaultResolvers:[] Routes:{tailnet.internal.:[]}+65arpa SearchDomains:[tailnet.internal.] Hosts:0}
+2026/12/05 00:00:10 dns: Resolvercfg: {Routes:{} Hosts:0 LocalDomains:[tailnet.internal.]+65arpa}
+2026/12/05 00:00:10 dns: OScfg: {Nameservers:[100.100.100.100 fd7a:115c:a1e0::53] SearchDomains:[tailnet.internal.] MatchDomains:[tailnet.internal.]+65arpa}
+2026/12/05 00:00:10 wgengine: Reconfig done
+2026/12/05 00:00:10 authReconfig: ra=false dns=true 0x00: <nil>
+2026/12/05 00:00:10 initPeerAPIListener: entered
+2026/12/05 00:00:10 peerapi: serving on http://100.64.0.1:58436
+2026/12/05 00:00:10 peerapi: serving on http://[fd7a:115c:a1e0::1]:58436
+2026/12/05 00:00:10 shouldUseOneCGNATRoute: macOS automatic=true
+2026/12/05 00:00:10 magicsock: peermtu: peer MTU status is false
+2026/12/05 00:00:10 [RATELIMIT] format("magicsock: peermtu: peer MTU status is %v")
+2026/12/05 00:00:10 wgengine: Reconfig done
+2026/12/05 00:00:10 authReconfig: ra=false dns=true 0x00: <nil>
+2026/12/05 00:00:10 initPeerAPIListener: entered
+2026/12/05 00:00:10 initPeerAPIListener: 2 netmap addresses match existing listeners
+2026/12/05 00:00:10 control: HostInfo: {"IPNVersion":"1.106.3-t7e9999a53","BackendLogID":"04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36","OS":"macOS","OSVersion":"27.2.1","Package":"tailscaled","Hostname":"golden-1","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.4","Services":[{"Proto":"peerapi4","Port":58436},{"Proto":"peerapi6","Port":58436},{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+2026/12/05 00:00:10 control: PollNetMap: stream=false ep=[]
+2026/12/05 00:00:10 control: successful lite map update in 0s
+2026/12/05 00:00:10 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:10 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:10 {"controltime":"2026-12-04T16:00:10.904273Z"}
+2026/12/05 00:00:10 control: mapRoutine: netmap received: loggedIn=true inMapPoll=true
+2026/12/05 00:00:10 control: sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+2026/12/05 00:00:10 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/05 00:00:10 netmap diff: (none)
+2026/12/05 00:00:10 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/05 00:00:10 shouldUseOneCGNATRoute: macOS automatic=true
+2026/12/05 00:00:10 wgengine: Reconfig done
+2026/12/05 00:00:10 [RATELIMIT] format("wgengine: Reconfig done")
+2026/12/05 00:00:10 authReconfig: ra=false dns=true 0x00: <nil>
+2026/12/05 00:00:10 initPeerAPIListener: entered
+2026/12/05 00:00:10 initPeerAPIListener: 2 netmap addresses match existing listeners
+2026/12/05 00:00:10 portmapper: Got PMP response; IP: 192.168.1.2, epoch: 1649977
+2026/12/05 00:00:10 portmapper: Got PCP response: epoch: 1649977
+2026/12/05 00:00:11 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:11 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:11 portmapper: successfully obtained mapping: now=1796400010 external=192.168.1.2:60748 type=pmp goodUntil=1796407211 renewAfter=1796403611
+2026/12/05 00:00:11 portmapper: UPnP reply {Location:http://192.168.50.1:43539/rootDesc.xml Server:AsusWRT/386 UPnP/1.1 MiniUPnPd/2.2.0 USN:uuid:3ddcd1d3-2380-45f5-b069-3c7c3f583660::urn:schemas-upnp-org:device:InternetGatewayDevice:1}, "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=120\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\nUSN: uuid:3ddcd1d3-2380-45f5-b069-3c7c3f583660::urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\nEXT:\r\nSERVER: AsusWRT/386 UPnP/1.1 MiniUPnPd/2.2.0\r\nLOCATION: http://192.168.50.1:43539/rootDesc.xml\r\nOPT: \"http://schemas.upnp.org/upnp/1/0/\"; ns=01\r\n01-NLS: 1525496719\r\nBOOTID.UPNP.ORG: 1525496719\r\nCONFIGID.UPNP.ORG: 1337\r\n\r\n"
+2026/12/05 00:00:11 portmapper: UPnP meta changed: [{Location:http://192.168.50.1:43539/rootDesc.xml Server:AsusWRT/386 UPnP/1.1 MiniUPnPd/2.2.0 USN:uuid:3ddcd1d3-2380-45f5-b069-3c7c3f583660::urn:schemas-upnp-org:device:InternetGatewayDevice:1}]
+2026/12/05 00:00:11 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:11 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:11 netcheck: DetectCaptivePortal(found=false)
+2026/12/05 00:00:13 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/05 00:00:13 netcheck: UDP is blocked, trying ICMP
+2026/12/05 00:00:15 netcheck: netcheck: measuring HTTPS latency of test (900): dialRegion(900): context deadline exceeded
+2026/12/05 00:00:15 netcheck: report: udp=false v4=false icmpv4=false v6=false v6os=true mapvarydest= portmap=UMC captiveportal=false derp=0
+2026/12/05 00:00:15 magicsock: home DERP changing from derp-0 [0ms] to derp-900 [0ms] (forced=false)
+2026/12/05 00:00:15 magicsock: home is now derp-900 (test)
+2026/12/05 00:00:15 magicsock: adding connection to derp-900 for home-keep-alive
+2026/12/05 00:00:15 magicsock: 1 active derp conns: derp-900=cr0s,wr0s
+2026/12/05 00:00:15 derphttp.Client.Connect: connecting to derp-900 (test)
+2026/12/05 00:00:15 control: NetInfo: NetInfo{varies= ipv6=false ipv6os=true udp=false icmpv4=false derp=#900 portmap=active-UMC link="" firewallmode=""}
+2026/12/05 00:00:15 control: PollNetMap: stream=false ep=[]
+2026/12/05 00:00:15 magicsock: endpoints changed: 192.168.1.2:60748 (portmap), 192.168.50.133:60748 (local), 192.168.97.0:60748 (local), 192.168.107.0:60748 (local), 192.168.139.3:60748 (local)
+2026/12/05 00:00:15 Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+2026/12/05 00:00:15 health(warnable=warming-up): ok
+2026/12/05 00:00:15 control: successful lite map update in 1ms
+2026/12/05 00:00:15 control: PollNetMap: stream=false ep=[192.168.1.2:60748 192.168.50.133:60748 192.168.97.0:60748 192.168.107.0:60748 192.168.139.3:60748]
+2026/12/05 00:00:15 [RATELIMIT] format("control: PollNetMap: stream=%v ep=%v")
+2026/12/05 00:00:15 {"controltime":"2026-12-04T16:00:15.406608Z"}
+2026/12/05 00:00:15 control: successful lite map update in 1ms
+2026/12/05 00:00:15 control: mapRoutine: netmap received: loggedIn=true inMapPoll=true
+2026/12/05 00:00:15 control: sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+2026/12/05 00:00:15 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/05 00:00:15 netmap diff: (none)
+2026/12/05 00:00:15 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/05 00:00:15 {"controltime":"2026-12-04T16:00:15.4075Z"}
+2026/12/05 00:00:15 control: mapRoutine: netmap received: loggedIn=true inMapPoll=true
+2026/12/05 00:00:15 control: sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+2026/12/05 00:00:15 [RATELIMIT] format("control: sendStatus: %s: loggedIn=%v inMapPoll=%v")
+2026/12/05 00:00:15 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:15 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:15 shouldUseOneCGNATRoute: macOS automatic=true
+2026/12/05 00:00:15 authReconfig: ra=false dns=true 0x00: <nil>
+2026/12/05 00:00:15 initPeerAPIListener: entered
+2026/12/05 00:00:15 initPeerAPIListener: 2 netmap addresses match existing listeners
+2026/12/05 00:00:15 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/05 00:00:15 netmap diff: (none)
+2026/12/05 00:00:15 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/05 00:00:15 shouldUseOneCGNATRoute: macOS automatic=true
+2026/12/05 00:00:15 [RATELIMIT] format("shouldUseOneCGNATRoute: %s automatic=%v")
+2026/12/05 00:00:15 authReconfig: ra=false dns=true 0x00: <nil>
+2026/12/05 00:00:15 [RATELIMIT] format("authReconfig: ra=%v dns=%v 0x%02x: %v")
+2026/12/05 00:00:15 initPeerAPIListener: entered
+2026/12/05 00:00:15 [RATELIMIT] format("initPeerAPIListener: entered")
+2026/12/05 00:00:15 initPeerAPIListener: 2 netmap addresses match existing listeners
+2026/12/05 00:00:15 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:15 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v")
+2026/12/05 00:00:15 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:15 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address")
+2026/12/05 00:00:16 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:18 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/05 00:00:18 netcheck: UDP is blocked, trying ICMP
+2026/12/05 00:00:18 magicsock: [0x5127d5bce000] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:18 derp-900: backoff: 14 msec
+2026/12/05 00:00:18 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:19 netcheck: netcheck: measuring HTTPS latency of test (900): dialRegion(900): context deadline exceeded
+2026/12/05 00:00:19 netcheck: report: udp=false v4=false icmpv4=false v6=false v6os=true mapvarydest= portmap=UMC derp=0
+2026/12/05 00:00:19 magicsock: [0x5127d5bce000] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:19 derp-900: backoff: 55 msec
+2026/12/05 00:00:19 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:21 magicsock: [0x5127d5bce000] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:21 derp-900: backoff: 116 msec
+2026/12/05 00:00:21 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:22 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/05 00:00:22 netcheck: UDP is blocked, trying ICMP
+2026/12/05 00:00:23 magicsock: [0x5127d5bce000] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:23 derp-900: backoff: 185 msec
+2026/12/05 00:00:23 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:23 [RATELIMIT] format("%s: connecting to derp-%d (%v)")
+2026/12/05 00:00:24 netcheck: netcheck: measuring HTTPS latency of test (900): dialRegion(900): context deadline exceeded
+2026/12/05 00:00:24 netcheck: report: udp=false v4=false icmpv4=false v6=false v6os=true mapvarydest= portmap=UMC derp=0
+2026/12/05 00:00:24 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v") (4 dropped)
+2026/12/05 00:00:24 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:24 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address") (4 dropped)
+2026/12/05 00:00:24 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:24 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:24 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v")
+2026/12/05 00:00:24 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:24 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address")
+2026/12/05 00:00:24 magicsock: [0x5127d5bce000] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:24 derp-900: backoff: 202 msec
+2026/12/05 00:00:25 health(warnable=no-derp-connection): error: Tailscale could not connect to the 'Test Region' relay server. Your Internet connection might be down, or the server might be temporarily unavailable.
+2026/12/05 00:00:25 health: connectivity impacted; triggering captive portal detection
+2026/12/05 00:00:26 magicsock: [0x5127d5bce000] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:26 [RATELIMIT] format("magicsock: [%p] derp.Recv(derp-%d): %v")
+2026/12/05 00:00:26 derp-900: backoff: 213 msec
+2026/12/05 00:00:26 [RATELIMIT] format("%s: backoff: %d msec")
+2026/12/05 00:00:27 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/05 00:00:27 netcheck: UDP is blocked, trying ICMP
+2026/12/05 00:00:28 DetectCaptivePortal(found=false)
+2026/12/05 00:00:28 netcheck: netcheck: measuring HTTPS latency of test (900): dialRegion(900): context deadline exceeded
+2026/12/05 00:00:28 netcheck: report: udp=false v4=false icmpv4=false v6=false v6os=true mapvarydest= portmap=UMC derp=0
+2026/12/05 00:00:30 [RATELIMIT] format("%s: connecting to derp-%d (%v)") (3 dropped)
+2026/12/05 00:00:30 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:31 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/05 00:00:31 netcheck: UDP is blocked, trying ICMP
+2026/12/05 00:00:33 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:33 [RATELIMIT] format("%s: connecting to derp-%d (%v)")
+2026/12/05 00:00:33 netcheck: netcheck: measuring HTTPS latency of test (900): dialRegion(900): context deadline exceeded
+2026/12/05 00:00:33 netcheck: report: udp=false v4=false icmpv4=false v6=false v6os=true mapvarydest= portmap=UMC derp=0
+2026/12/05 00:00:33 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v") (4 dropped)
+2026/12/05 00:00:33 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:33 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address") (4 dropped)
+2026/12/05 00:00:33 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:33 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:33 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v")
+2026/12/05 00:00:33 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:33 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address")
+2026/12/05 00:00:34 [RATELIMIT] format("magicsock: [%p] derp.Recv(derp-%d): %v") (3 dropped)
+2026/12/05 00:00:34 magicsock: [0x5127d5bce000] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:34 [RATELIMIT] format("%s: backoff: %d msec") (3 dropped)
+2026/12/05 00:00:34 derp-900: backoff: 648 msec
+2026/12/05 00:00:36 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/05 00:00:36 netcheck: UDP is blocked, trying ICMP
+2026/12/05 00:00:36 magicsock: [0x5127d5bce000] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:36 [RATELIMIT] format("magicsock: [%p] derp.Recv(derp-%d): %v")
+2026/12/05 00:00:36 derp-900: backoff: 1378 msec
+2026/12/05 00:00:36 [RATELIMIT] format("%s: backoff: %d msec")
+2026/12/05 00:00:37 localapi: [POST] /localapi/v0/debug
+2026/12/05 00:00:37 tailscaled got signal terminated; shutting down
+2026/12/05 00:00:37 control: client.Shutdown ...
+2026/12/05 00:00:37 control: updateRoutine: exiting
+2026/12/05 00:00:37 control: authRoutine: context done.
+2026/12/05 00:00:37 control: authRoutine: exiting
+2026/12/05 00:00:37 control: PollNetMap: context canceled
+2026/12/05 00:00:37 control: mapRoutine: exiting
+2026/12/05 00:00:37 control: Client.Shutdown done.
+2026/12/05 00:00:37 ipnext: work queue shutdown failed: execqueue shut down
+2026/12/05 00:00:37 magicsock: closing connection to derp-900 (conn-close), age 22s
+2026/12/05 00:00:37 magicsock: 0 active derp conns
+2026/12/05 00:00:37 netcheck: netcheck: measuring HTTPS latency of test (900): dialRegion(900): context canceled
+2026/12/05 00:00:37 netcheck: report: udp=false v4=false icmpv4=false v6=false v6os=true mapvarydest= portmap=UMC derp=0
+2026/12/05 00:00:37 control: NetInfo: NetInfo{varies= ipv6=false ipv6os=true udp=false icmpv4=false derp=#900 portmap=UMC link="" firewallmode=""}
+2026/12/05 00:00:37 control: NetInfo: NetInfo{varies= ipv6=false ipv6os=true udp=false icmpv4=false derp=#900 portmap=active-UMC link="" firewallmode=""}
+2026/12/05 00:00:37 warning: fakeRouter.Close: not implemented.
+2026/12/05 00:00:37 flushing log.
+2026/12/05 00:00:37 logger closing down
+2026/12/05 00:00:37 Program starting: v1.106.3-t7e9999a53, Go 1.27.4: []string{"/opt/homebrew/bin/tailscaled", "--tun=userspace-networking", "--socket=/var/folders/84/k3p54csx2pbc_8mh04_7l2040000gn/T/tmp.2hPD0eS1WK/tailscaled.sock", "--state=/var/folders/84/k3p54csx2pbc_8mh04_7l2040000gn/T/tmp.2hPD0eS1WK/tailscaled.state", "--verbose=1"}
+2026/12/05 00:00:37 LogID: 04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36
+2026/12/05 00:00:37 logpolicy: using system state directory "/Users/yeheng/.local/share/tailscale"
+2026/12/05 00:00:37 dns: using *dns.darwinConfigurator
+2026/12/05 00:00:37 dns down: scutil remove State:/Network/Service/FF457792-79C0-4A25-8392-D875BBEACCA6/DNS: Permission denied
+2026/12/05 00:00:37 wgengine.NewUserspaceEngine(tun "userspace-networking") ...
+2026/12/05 00:00:37 using fake (no-op) tun device
+2026/12/05 00:00:37 using fake (no-op) OS network configurator
+2026/12/05 00:00:37 using fake (no-op) DNS configurator
+2026/12/05 00:00:37 dns: using dns.noopManager
+2026/12/05 00:00:37 link state: interfaces.State{defaultRoute=en0 ifs={bridge100:[192.168.139.3/23 fd07:b51a:cc66:0:a617:db5e:ab7:e9f1/64 llu6] bridge101:[192.168.97.0/24 llu6] bridge102:[192.168.107.0/24 llu6] en0:[192.168.50.133/24 llu6] utun0:[100.82.93.36/32 fd7a:115c:a1e0::1701:5d24/128 llu6]} v4=true v6=true}
+2026/12/05 00:00:37 magicsock: peermtu: peer MTU status is false
+2026/12/05 00:00:37 magicsock: disco key = d:111f7f63e28bd776
+2026/12/05 00:00:37 Creating WireGuard device...
+2026/12/05 00:00:37 Bringing WireGuard device up...
+2026/12/05 00:00:37 Bringing router up...
+2026/12/05 00:00:37 warning: fakeRouter.Up: not implemented.
+2026/12/05 00:00:37 Clearing router settings...
+2026/12/05 00:00:37 warning: fakeRouter.Set: not implemented.
+2026/12/05 00:00:37 Starting network monitor...
+2026/12/05 00:00:37 Engine created.
+2026/12/05 00:00:37 pm: using backend prefs for "profile-cb6f": Prefs{ra=false dns=true want=true statefulFiltering=false url="http://127.0.0.1:18080" host="golden-1" update=check Persist{o=, n=[GAYje] u="alice" ak=-}}
+2026/12/05 00:00:37 logpolicy: using system state directory "/Users/yeheng/.local/share/tailscale"
+2026/12/05 00:00:37 linkChange: in state NoState; PAC or proxyConfig changed; updating routes
+2026/12/05 00:00:37 netmap packet filter: (not ready yet)
+2026/12/05 00:00:37 got LocalBackend in 2ms
+2026/12/05 00:00:37 Start
+2026/12/05 00:00:37 taildrop: Taildrop disabled; no state directory
+2026/12/05 00:00:37 taildrop: no Taildrop directory configured
+2026/12/05 00:00:37 ipnext: active extensions: captiveportal, exitnodehealth, acme, portlist, posture, clientupdate, conn25, connreject, favorites, relayserver, routecheck, serviceclientprefs, taildrop
+2026/12/05 00:00:37 TPM: error opening: TPM not supported on this platform
+2026/12/05 00:00:37 {"Hostinfo":{"IPNVersion":"1.106.3-t7e9999a53","BackendLogID":"04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36","OS":"macOS","OSVersion":"27.2.1","Package":"tailscaled","Hostname":"yeheng-MacBook-Pro","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.4","Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}}
+2026/12/05 00:00:37 profile data directory: profile local data storage unavailable
+2026/12/05 00:00:37 control: HostInfo: {"IPNVersion":"1.106.3-t7e9999a53","BackendLogID":"04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36","OS":"macOS","OSVersion":"27.2.1","Package":"tailscaled","Hostname":"golden-1","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.4","Services":[{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+2026/12/05 00:00:37 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/05 00:00:37 Backend: logs: be:04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36 fe:
+2026/12/05 00:00:37 control: client.Login(0)
+2026/12/05 00:00:37 control: authRoutine: loggedIn=false; goal=nil paused=false
+2026/12/05 00:00:37 control: mapRoutine: loggedIn=false
+2026/12/05 00:00:37 control: mapRoutine: context done.
+2026/12/05 00:00:37 control: mapRoutine: loggedIn=false
+2026/12/05 00:00:37 control: authRoutine: context done.
+2026/12/05 00:00:37 control: authRoutine: loggedIn=false; wantLoggedIn=true
+2026/12/05 00:00:37 control: direct.TryLogin(flags=0)
+2026/12/05 00:00:37 health(warnable=warming-up): error: Tailscale is starting. Please wait.
+2026/12/05 00:00:37 control: doLogin(regen=false, hasUrl=false)
+2026/12/05 00:00:37 control: control server key from http://127.0.0.1:18080: ts2021=[ik2xn], legacy=
+2026/12/05 00:00:37 control: RegisterReq: onode= node=[GAYje] fup=false nks=false
+2026/12/05 00:00:37 control: creating new noise client
+2026/12/05 00:00:37 control: setting empty HTTPS port with http scheme and private host 127.0.0.1
+2026/12/05 00:00:37 control: RegisterReq: got response; nodeKeyExpired=false, machineAuthorized=true; authURL=false
+2026/12/05 00:00:37 control: No AuthURL
+2026/12/05 00:00:37 control: sendStatus: authRoutine-success: loggedIn=true inMapPoll=false
+2026/12/05 00:00:37 control: restartMap: synced=false
+2026/12/05 00:00:37 control: authRoutine: loggedIn=true; goal=nil paused=false
+2026/12/05 00:00:37 control: mapRoutine: context done.
+2026/12/05 00:00:37 control: mapRoutine: loggedIn=true
+2026/12/05 00:00:37 control: PollNetMap: stream=true ep=[]
+2026/12/05 00:00:37 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/05 00:00:37 authReconfig: netmap not yet valid. Skipping.
+2026/12/05 00:00:37 control: PollNetMap: stream=false ep=[]
+2026/12/05 00:00:37 control: successful lite map update in 0s
+2026/12/05 00:00:37 {"controltime":"2026-12-04T16:00:37.626381Z"}
+2026/12/05 00:00:37 control: new network map (periodic):
+netmap: self: [GAYje] auth=machine-authorized u=alice [100.64.0.1/32 fd7a:115c:a1e0::1/128]
+2026/12/05 00:00:37 control: mapRoutine: netmap received: loggedIn=true inMapPoll=true
+2026/12/05 00:00:37 control: sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+2026/12/05 00:00:37 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/05 00:00:37 magicsock: new contact: control-netmap usec=5103 cached=false
+2026/12/05 00:00:37 active login: alice
+2026/12/05 00:00:37 netmap packet filter: 1 filters
+2026/12/05 00:00:37 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/05 00:00:37 Switching ipn state NoState -> Starting (WantRunning=true, nm=true)
+2026/12/05 00:00:37 monitor: gateway and self IP changed: gw=192.168.50.1 self=192.168.50.133
+2026/12/05 00:00:37 shouldUseOneCGNATRoute: macOS automatic=true
+2026/12/05 00:00:37 magicsock: SetPrivateKey called (init)
+2026/12/05 00:00:37 magicsock: peermtu: peer MTU status is false
+2026/12/05 00:00:37 wgengine: Reconfig: configuring router
+2026/12/05 00:00:37 warning: fakeRouter.Set: not implemented.
+2026/12/05 00:00:37 wgengine: Reconfig: user dialer
+2026/12/05 00:00:37 tsdial: bart table size: 2
+2026/12/05 00:00:37 wgengine: Reconfig: configuring DNS
+2026/12/05 00:00:37 dns: Set: {DefaultResolvers:[] Routes:{tailnet.internal.:[]}+65arpa SearchDomains:[tailnet.internal.] Hosts:0}
+2026/12/05 00:00:37 dns: Resolvercfg: {Routes:{} Hosts:0 LocalDomains:[tailnet.internal.]+65arpa}
+2026/12/05 00:00:37 dns: OScfg: {Nameservers:[100.100.100.100 fd7a:115c:a1e0::53] SearchDomains:[tailnet.internal.] MatchDomains:[tailnet.internal.]+65arpa}
+2026/12/05 00:00:37 wgengine: Reconfig done
+2026/12/05 00:00:37 authReconfig: ra=false dns=true 0x00: <nil>
+2026/12/05 00:00:37 initPeerAPIListener: entered
+2026/12/05 00:00:37 peerapi: serving on http://100.64.0.1:58436
+2026/12/05 00:00:37 peerapi: serving on http://[fd7a:115c:a1e0::1]:58436
+2026/12/05 00:00:37 shouldUseOneCGNATRoute: macOS automatic=true
+2026/12/05 00:00:37 magicsock: peermtu: peer MTU status is false
+2026/12/05 00:00:37 wgengine: Reconfig done
+2026/12/05 00:00:37 authReconfig: ra=false dns=true 0x00: <nil>
+2026/12/05 00:00:37 initPeerAPIListener: entered
+2026/12/05 00:00:37 initPeerAPIListener: 2 netmap addresses match existing listeners
+2026/12/05 00:00:37 control: HostInfo: {"IPNVersion":"1.106.3-t7e9999a53","BackendLogID":"04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36","OS":"macOS","OSVersion":"27.2.1","Package":"tailscaled","Hostname":"golden-1","Machine":"arm64","GoArch":"arm64","GoArchVar":"v8.0","GoVersion":"go1.27.4","Services":[{"Proto":"peerapi4","Port":58436},{"Proto":"peerapi6","Port":58436},{"Proto":"peerapi-dns-proxy","Port":1}],"Userspace":true,"UserspaceRouter":true,"AppConnector":false,"StateEncrypted":false}
+2026/12/05 00:00:37 control: PollNetMap: stream=false ep=[]
+2026/12/05 00:00:37 control: successful lite map update in 0s
+2026/12/05 00:00:37 {"controltime":"2026-12-04T16:00:37.628437Z"}
+2026/12/05 00:00:37 control: mapRoutine: netmap received: loggedIn=true inMapPoll=true
+2026/12/05 00:00:37 control: sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+2026/12/05 00:00:37 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/05 00:00:37 netmap diff: (none)
+2026/12/05 00:00:37 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/05 00:00:37 shouldUseOneCGNATRoute: macOS automatic=true
+2026/12/05 00:00:37 magicsock: peermtu: peer MTU status is false
+2026/12/05 00:00:37 wgengine: Reconfig done
+2026/12/05 00:00:37 authReconfig: ra=false dns=true 0x00: <nil>
+2026/12/05 00:00:37 initPeerAPIListener: entered
+2026/12/05 00:00:37 initPeerAPIListener: 2 netmap addresses match existing listeners
+2026/12/05 00:00:37 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:37 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:37 portmapper: successfully obtained mapping: now=1796400037 external=192.168.1.2:59050 type=pmp goodUntil=1796407237 renewAfter=1796403637
+2026/12/05 00:00:37 portmapper: UPnP reply {Location:http://192.168.50.1:43539/rootDesc.xml Server:AsusWRT/386 UPnP/1.1 MiniUPnPd/2.2.0 USN:uuid:3ddcd1d3-2380-45f5-b069-3c7c3f583660::urn:schemas-upnp-org:device:InternetGatewayDevice:1}, "HTTP/1.1 200 OK\r\nCACHE-CONTROL: max-age=120\r\nST: urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\nUSN: uuid:3ddcd1d3-2380-45f5-b069-3c7c3f583660::urn:schemas-upnp-org:device:InternetGatewayDevice:1\r\nEXT:\r\nSERVER: AsusWRT/386 UPnP/1.1 MiniUPnPd/2.2.0\r\nLOCATION: http://192.168.50.1:43539/rootDesc.xml\r\nOPT: \"http://schemas.upnp.org/upnp/1/0/\"; ns=01\r\n01-NLS: 1525496719\r\nBOOTID.UPNP.ORG: 1525496719\r\nCONFIGID.UPNP.ORG: 1337\r\n\r\n"
+2026/12/05 00:00:37 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:37 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:37 portmapper: Got PMP response; IP: 192.168.1.2, epoch: 1650003
+2026/12/05 00:00:37 portmapper: Got PCP response: epoch: 1650003
+2026/12/05 00:00:37 portmapper: UPnP meta changed: [{Location:http://192.168.50.1:43539/rootDesc.xml Server:AsusWRT/386 UPnP/1.1 MiniUPnPd/2.2.0 USN:uuid:3ddcd1d3-2380-45f5-b069-3c7c3f583660::urn:schemas-upnp-org:device:InternetGatewayDevice:1}]
+2026/12/05 00:00:37 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:37 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:38 netcheck: DetectCaptivePortal(found=false)
+2026/12/05 00:00:40 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/05 00:00:40 netcheck: UDP is blocked, trying ICMP
+2026/12/05 00:00:42 netcheck: netcheck: measuring HTTPS latency of test (900): dialRegion(900): context deadline exceeded
+2026/12/05 00:00:42 netcheck: report: udp=false v4=false icmpv4=false v6=false v6os=true mapvarydest= portmap=UMC captiveportal=false derp=0
+2026/12/05 00:00:42 magicsock: home DERP changing from derp-0 [0ms] to derp-900 [0ms] (forced=false)
+2026/12/05 00:00:42 magicsock: home is now derp-900 (test)
+2026/12/05 00:00:42 magicsock: adding connection to derp-900 for home-keep-alive
+2026/12/05 00:00:42 magicsock: 1 active derp conns: derp-900=cr0s,wr0s
+2026/12/05 00:00:42 control: NetInfo: NetInfo{varies= ipv6=false ipv6os=true udp=false icmpv4=false derp=#900 portmap=active-UMC link="" firewallmode=""}
+2026/12/05 00:00:42 control: PollNetMap: stream=false ep=[]
+2026/12/05 00:00:42 derphttp.Client.Connect: connecting to derp-900 (test)
+2026/12/05 00:00:42 magicsock: endpoints changed: 192.168.1.2:59050 (portmap), 192.168.50.133:59050 (local), 192.168.97.0:59050 (local), 192.168.107.0:59050 (local), 192.168.139.3:59050 (local)
+2026/12/05 00:00:42 Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+2026/12/05 00:00:42 health(warnable=warming-up): ok
+2026/12/05 00:00:42 control: successful lite map update in 1ms
+2026/12/05 00:00:42 control: PollNetMap: stream=false ep=[192.168.1.2:59050 192.168.50.133:59050 192.168.97.0:59050 192.168.107.0:59050 192.168.139.3:59050]
+2026/12/05 00:00:42 [RATELIMIT] format("control: PollNetMap: stream=%v ep=%v")
+2026/12/05 00:00:42 control: successful lite map update in 1ms
+2026/12/05 00:00:42 {"controltime":"2026-12-04T16:00:42.131047Z"}
+2026/12/05 00:00:42 control: mapRoutine: netmap received: loggedIn=true inMapPoll=true
+2026/12/05 00:00:42 control: sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+2026/12/05 00:00:42 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/05 00:00:42 [RATELIMIT] format("cannot fetch existing TKA state; no state directory for tailnet-lock")
+2026/12/05 00:00:42 netmap diff: (none)
+2026/12/05 00:00:42 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/05 00:00:42 {"controltime":"2026-12-04T16:00:42.132017Z"}
+2026/12/05 00:00:42 control: mapRoutine: netmap received: loggedIn=true inMapPoll=true
+2026/12/05 00:00:42 control: sendStatus: mapRoutine-got-netmap: loggedIn=true inMapPoll=true
+2026/12/05 00:00:42 [RATELIMIT] format("control: sendStatus: %s: loggedIn=%v inMapPoll=%v")
+2026/12/05 00:00:42 shouldUseOneCGNATRoute: macOS automatic=true
+2026/12/05 00:00:42 magicsock: peermtu: peer MTU status is false
+2026/12/05 00:00:42 [RATELIMIT] format("magicsock: peermtu: peer MTU status is %v")
+2026/12/05 00:00:42 wgengine: Reconfig done
+2026/12/05 00:00:42 authReconfig: ra=false dns=true 0x00: <nil>
+2026/12/05 00:00:42 initPeerAPIListener: entered
+2026/12/05 00:00:42 initPeerAPIListener: 2 netmap addresses match existing listeners
+2026/12/05 00:00:42 netmap diff: (none)
+2026/12/05 00:00:42 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/05 00:00:42 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:42 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:42 shouldUseOneCGNATRoute: macOS automatic=true
+2026/12/05 00:00:42 [RATELIMIT] format("shouldUseOneCGNATRoute: %s automatic=%v")
+2026/12/05 00:00:42 wgengine: Reconfig done
+2026/12/05 00:00:42 [RATELIMIT] format("wgengine: Reconfig done")
+2026/12/05 00:00:42 authReconfig: ra=false dns=true 0x00: <nil>
+2026/12/05 00:00:42 [RATELIMIT] format("authReconfig: ra=%v dns=%v 0x%02x: %v")
+2026/12/05 00:00:42 initPeerAPIListener: entered
+2026/12/05 00:00:42 [RATELIMIT] format("initPeerAPIListener: entered")
+2026/12/05 00:00:42 initPeerAPIListener: 2 netmap addresses match existing listeners
+2026/12/05 00:00:42 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/05 00:00:42 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v")
+2026/12/05 00:00:42 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/05 00:00:42 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address")
+2026/12/05 00:00:43 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:45 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/05 00:00:45 netcheck: UDP is blocked, trying ICMP
+2026/12/05 00:00:45 magicsock: [0x30a9fa1d3340] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:45 derp-900: backoff: 13 msec
+2026/12/05 00:00:45 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:46 netcheck: netcheck: measuring HTTPS latency of test (900): dialRegion(900): context deadline exceeded
+2026/12/05 00:00:46 netcheck: report: udp=false v4=false icmpv4=false v6=false v6os=true mapvarydest= portmap=UMC derp=0
+2026/12/05 00:00:46 magicsock: [0x30a9fa1d3340] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:46 derp-900: backoff: 48 msec
+2026/12/05 00:00:46 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:48 magicsock: [0x30a9fa1d3340] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/05 00:00:48 derp-900: backoff: 75 msec
+2026/12/05 00:00:48 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/05 00:00:49 tailscaled got signal terminated; shutting down
+2026/12/05 00:00:49 control: client.Shutdown ...
+2026/12/05 00:00:49 control: updateRoutine: exiting
+2026/12/05 00:00:49 control: authRoutine: context done.
+2026/12/05 00:00:49 control: authRoutine: exiting
+2026/12/05 00:00:49 control: PollNetMap: context canceled
+2026/12/05 00:00:49 control: mapRoutine: exiting
+2026/12/05 00:00:49 control: Client.Shutdown done.
+2026/12/05 00:00:49 ipnext: work queue shutdown failed: execqueue shut down
+2026/12/05 00:00:49 magicsock: closing connection to derp-900 (conn-close), age 7s
+2026/12/05 00:00:49 netcheck: report: udp=false v4=false icmpv4=false v6=false v6os=true mapvarydest= portmap=UMC derp=0
+2026/12/05 00:00:49 magicsock: 0 active derp conns
+2026/12/05 00:00:49 control: NetInfo: NetInfo{varies= ipv6=false ipv6os=true udp=false icmpv4=false derp=#900 portmap=UMC link="" firewallmode=""}
+2026/12/05 00:00:49 warning: fakeRouter.Close: not implemented.
+2026/12/05 00:00:49 flushing log.
+2026/12/05 00:00:49 logger closing down

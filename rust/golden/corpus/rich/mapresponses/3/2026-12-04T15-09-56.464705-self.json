@@ -1,0 +1,47 @@
+{
+  "Node": {
+    "ID": 3,
+    "StableID": "3",
+    "Name": "golden-1.tailnet.internal.",
+    "User": 1,
+    "Key": "nodekey:2b4ae8664f1f155572fd64a6c7dbd5bd88aca93aad5f51104e48da1889a00157",
+    "DiscoKey": "discokey:4ee6deea1d3ca37cebe2e9634cbd0432fe32b764e8d1ac295c3be8bdacf2db35",
+    "Addresses": [
+      "100.64.0.3/32",
+      "fd7a:115c:a1e0::3/128"
+    ],
+    "AllowedIPs": [
+      "100.64.0.3/32",
+      "fd7a:115c:a1e0::3/128"
+    ],
+    "Hostinfo": {
+      "Hostname": "golden-1",
+      "Services": [
+        {
+          "Proto": "peerapi4",
+          "Port": 34152
+        },
+        {
+          "Proto": "peerapi6",
+          "Port": 34152
+        },
+        {
+          "Proto": "peerapi-dns-proxy",
+          "Port": 1
+        }
+      ]
+    },
+    "Created": "2026-12-04T07:09:53.758743Z",
+    "MachineAuthorized": true,
+    "CapMap": {
+      "default-auto-update": [
+        false
+      ],
+      "https://tailscale.com/cap/file-sharing": [],
+      "https://tailscale.com/cap/is-admin": [],
+      "https://tailscale.com/cap/ssh": [],
+      "ssh-env-vars": []
+    }
+  },
+  "ControlTime": "2026-12-04T15:09:56.464605+08:00"
+}

@@ -1,0 +1,4 @@
+# The logs of the corpus are part of the reference data: the server's log holds
+# the RegisterResponse, the client's log holds what the client made of the
+# frames. The global gitignore drops every *.log, so they are kept here.
+!*.log

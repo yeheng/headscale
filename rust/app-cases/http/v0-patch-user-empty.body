@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#empty_patch","title":"The patch changes nothing","status":422,"code":"empty_patch","detail":"The body changes no field; send at least one.","requestId":"[..]","object":null,"errors":[],"details":{}}

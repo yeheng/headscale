@@ -1,0 +1,33 @@
+{
+  "Version": 152,
+  "Compress": "zstd",
+  "KeepAlive": true,
+  "NodeKey": "nodekey:88edcedc568562efd9d036ea8a36af036cf795057c8582cf68cfee47165eea73",
+  "DiscoKey": "discokey:00e6dadbe40ed0f63f5651a7a65510b8ffe68f5ae9612f45c60b0136d25cf637",
+  "Stream": true,
+  "Hostinfo": {
+    "IPNVersion": "1.106.3-t7e9999a53",
+    "BackendLogID": "04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36",
+    "OS": "macOS",
+    "OSVersion": "27.2.1",
+    "Package": "tailscaled",
+    "Hostname": "spike-1",
+    "Machine": "arm64",
+    "GoArch": "arm64",
+    "GoArchVar": "v8.0",
+    "GoVersion": "go1.27.4",
+    "Services": [
+      {
+        "Proto": "peerapi-dns-proxy",
+        "Port": 1
+      }
+    ],
+    "Userspace": true,
+    "UserspaceRouter": true,
+    "AppConnector": false,
+    "StateEncrypted": false
+  },
+  "DebugFlags": [
+    "netstack"
+  ]
+}

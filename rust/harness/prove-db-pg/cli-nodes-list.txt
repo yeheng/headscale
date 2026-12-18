@@ -1,0 +1,4 @@
+ID  NAME          OWNER              IP                             VERSION  ONLINE  LAST SEEN  EXPIRY
+1   fake-1        alice              100.64.0.1, fd7a:115c:a1e0::1           no      now        never
+2   carol-laptop  carol@example.com  100.64.0.2, fd7a:115c:a1e0::2           no      10d ago    9d ago
+3   tagged-node   tag:server         100.64.0.3, fd7a:115c:a1e0::3           no      never      never

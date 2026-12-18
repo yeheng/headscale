@@ -1,0 +1,234 @@
+{
+ "groups key not group": {
+  "text": "{\"groups\":{\"bad\":[\"a@\"]}}",
+  "out": "{\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"group must start with 'group:', got: \\\"bad\\\"\",\"line\":1,\"column\":11}],\"policyErrorCount\":1,\"failedTests\":[]}"
+ },
+ "groups val string": {
+  "text": "{\"groups\":{\"group:g\":\"a@\"}}",
+  "out": "{\"policyErrors\":[{\"message\":\"group value must be an array of users: group \\\"group:g\\\" got string: \\\"a@\\\"\",\"line\":1,\"column\":11}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "groups val num": {
+  "text": "{\"groups\":{\"group:g\":5}}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"column\":11,\"message\":\"group value must be an array of users: group \\\"group:g\\\" got float64\",\"line\":1}],\"policyErrorCount\":1}"
+ },
+ "groups member num": {
+  "text": "{\"groups\":{\"group:g\":[5]}}",
+  "out": "{\"policyErrors\":[{\"message\":\"invalid group member type: group \\\"group:g\\\" expected string but got float64\",\"line\":1,\"column\":11}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "groups recursive": {
+  "text": "{\"groups\":{\"group:g\":[\"group:x\"]}}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"groups[\\\"group:g\\\"]: \\\"group:x\\\": group members cannot be recursive\",\"line\":1,\"column\":11}],\"policyErrorCount\":1}"
+ },
+ "groups wildcard user": {
+  "text": "{\"groups\":{\"group:g\":[\"user:*@x\"]}}",
+  "out": "{\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"groups[\\\"group:g\\\"]: \\\"user:*@x\\\": invalid group member type\",\"line\":1,\"column\":11}]}"
+ },
+ "groups bad user": {
+  "text": "{\"groups\":{\"group:g\":[\"bad\"]}}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"username must contain @, got: \\\"bad\\\"\",\"line\":1,\"column\":11}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "groups not obj": {
+  "text": "{\"groups\":5}",
+  "out": "{\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":11}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "groups null member": {
+  "text": "{\"groups\":{\"group:g\":null}}",
+  "out": "{\"policyErrors\":[{\"message\":\"group value must be an array of users: group \\\"group:g\\\" got <nil>\",\"line\":1,\"column\":11}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "hosts bad key": {
+  "text": "{\"hosts\":{\"a:b\":\"10.0.0.1\"}}",
+  "out": "{\"policyErrors\":[{\"message\":\"invalid hostname: \\\"a:b\\\"\",\"line\":1,\"column\":10}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "hosts bad addr": {
+  "text": "{\"hosts\":{\"h\":\"not-an-ip\"}}",
+  "out": "{\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"line\":1,\"column\":10,\"message\":\"hostname contains invalid IP address: hostname \\\"h\\\" address \\\"not-an-ip\\\"\"}]}"
+ },
+ "hosts val num": {
+  "text": "{\"hosts\":{\"h\":5}}",
+  "out": "{\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":15}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "hosts null val": {
+  "text": "{\"hosts\":{\"h\":null}}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"hostname contains invalid IP address: hostname \\\"h\\\" address \\\"\\\"\",\"line\":1,\"column\":10}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "tagowners val num": {
+  "text": "{\"tagOwners\":{\"tag:a\":5}}",
+  "out": "{\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":23}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "tagowners owner num": {
+  "text": "{\"tagOwners\":{\"tag:a\":[5]}}",
+  "out": "{\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":24}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "tagowners owner bad": {
+  "text": "{\"tagOwners\":{\"tag:a\":[\"bogus!\"]}}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"invalid owner format: \\\"bogus!\\\"\",\"line\":1,\"column\":24}],\"policyErrorCount\":1}"
+ },
+ "tagowners key lower": {
+  "text": "{\"tagOwners\":{\"Tag:A\":[\"a@\"]}}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"tag must start with 'tag:', got: \\\"Tag:A\\\"\",\"line\":1,\"column\":23}],\"policyErrorCount\":1}"
+ },
+ "routes bad key": {
+  "text": "{\"autoApprovers\":{\"routes\":{\"bad\":[\"a@\"]}}}",
+  "out": "{\"policyErrors\":[{\"message\":\"netip.ParsePrefix(\\\"bad\\\"): no '/'\",\"line\":1,\"column\":35}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "routes num value": {
+  "text": "{\"autoApprovers\":{\"routes\":{\"10.0.0.0/8\":5}}}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":42}],\"policyErrorCount\":1}"
+ },
+ "routes approver bad": {
+  "text": "{\"autoApprovers\":{\"routes\":{\"10.0.0.0/8\":[\"bad\"]}}}",
+  "out": "{\"policyErrors\":[{\"line\":1,\"column\":43,\"message\":\"invalid auto approver format: \\\"bad\\\"\"}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "exitnode bad": {
+  "text": "{\"autoApprovers\":{\"exitNode\":[\"bad\"]}}",
+  "out": "{\"policyErrors\":[{\"line\":1,\"column\":31,\"message\":\"invalid auto approver format: \\\"bad\\\"\"}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "acl action bad": {
+  "text": "{\"acls\":[{\"action\":\"deny\"}]}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"action=\\\"deny\\\" is not supported: invalid ACL action\",\"line\":1,\"column\":20}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "acl action num": {
+  "text": "{\"acls\":[{\"action\":5}]}",
+  "out": "{\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"action=\\\"5\\\" is not supported: invalid ACL action\",\"line\":1,\"column\":20}],\"policyErrorCount\":1,\"failedTests\":[]}"
+ },
+ "acl proto wildcard": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"proto\":\"*\"}]}",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"proto name \\\"*\\\" not known; use protocol number 0-255 or protocol name (icmp, tcp, udp, etc.)\",\"line\":1,\"column\":37}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "acl proto 300": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"proto\":\"300\"}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"protocol number out of range (0-255): 300\",\"line\":1,\"column\":37}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "acl proto 01": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"proto\":\"01\"}]}",
+  "out": "ok 0"
+ },
+ "acl proto tcp": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"proto\":\"TCP\",\"src\":[\"*\"],\"dst\":[\"*:*\"]}]}",
+  "out": "ok 0"
+ },
+ "acl src bad": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[\"bad:host\"],\"dst\":[\"*:*\"]}]}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"column\":36,\"message\":\"invalid alias format: \\\"bad:host\\\"\",\"line\":1}],\"policyErrorCount\":1}"
+ },
+ "acl src num": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[5],\"dst\":[\"*:*\"]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":36}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "acl dst noport": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[\"*\"],\"dst\":[\"*:\"]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"input cannot end with a colon character\",\"line\":1,\"column\":48}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "acl dst badport": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[\"*\"],\"dst\":[\"*:99999\"]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"dst=\\\"*:99999\\\": port range \\\"99999\\\": port number out of range\",\"line\":1,\"column\":48}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "acl dst badrange": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[\"*\"],\"dst\":[\"*:90-80\"]}]}",
+  "out": "{\"policyErrors\":[{\"line\":1,\"column\":48,\"message\":\"dst=\\\"*:90-80\\\": port range \\\"90-80\\\": invalid port range: first port is greater than last port\"}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "acl dst brackets": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[\"*\"],\"dst\":[\"[10.0.0.1]:80\"]}]}",
+  "out": "{\"policyErrors\":[{\"column\":48,\"message\":\"square brackets are only valid around IPv6 addresses: \\\"10.0.0.1\\\"\",\"line\":1}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "acl dst num": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[\"*\"],\"dst\":[5]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"type not supported: float64\",\"line\":1,\"column\":48}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "acl dst null": {
+  "text": "{\"acls\":[{\"action\":\"accept\",\"src\":[\"*\"],\"dst\":[null]}]}",
+  "out": "{\"policyErrors\":[{\"column\":48,\"message\":\"type not supported: <nil>\",\"line\":1}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "grant ip bad": {
+  "text": "{\"grants\":[{\"src\":[\"*\"],\"dst\":[\"*\"],\"ip\":[\"tcp:80,90\"]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"only one port range allowed: \\\"tcp:80,90\\\"\",\"line\":1,\"column\":43}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "grant ip proto bad": {
+  "text": "{\"grants\":[{\"src\":[\"*\"],\"dst\":[\"*\"],\"ip\":[\"bogus:80\"]}]}",
+  "out": "{\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"invalid protocol number: \\\"bogus\\\" must be a known protocol name or valid protocol number 0-255\",\"line\":1,\"column\":43}]}"
+ },
+ "grant ip num": {
+  "text": "{\"grants\":[{\"src\":[\"*\"],\"dst\":[\"*\"],\"ip\":[5]}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"type not supported: float64\",\"line\":1,\"column\":43}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "grant app val num": {
+  "text": "{\"grants\":[{\"src\":[\"*\"],\"dst\":[\"*\"],\"app\":{\"example.com/cap\":5}}]}",
+  "out": "{\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":62}]}"
+ },
+ "nodeattrs ippool bad": {
+  "text": "{\"nodeAttrs\":[{\"target\":[\"*\"],\"ipPool\":[\"bad\"]}]}",
+  "out": "{\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"netip.ParsePrefix(\\\"bad\\\"): no '/'\",\"line\":1,\"column\":41}]}"
+ },
+ "nodeattrs attr num": {
+  "text": "{\"nodeAttrs\":[{\"target\":[\"*\"],\"attr\":[5]}]}",
+  "out": "{\"policyErrors\":[{\"line\":1,\"column\":39,\"message\":\"has a value of the wrong type\"}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "ssh action bad": {
+  "text": "{\"ssh\":[{\"action\":\"deny\"}]}",
+  "out": "{\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"column\":19,\"message\":\"\\\"deny\\\" is not a valid action\",\"line\":1}],\"policyErrorCount\":1,\"failedTests\":[]}"
+ },
+ "ssh checkperiod bad": {
+  "text": "{\"ssh\":[{\"action\":\"check\",\"checkPeriod\":\"bogus\"}]}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"time: invalid duration \\\"bogus\\\"\",\"line\":1,\"column\":41}],\"policyErrorCount\":1}"
+ },
+ "ssh users num": {
+  "text": "{\"ssh\":[{\"action\":\"accept\",\"users\":[5]}]}",
+  "out": "{\"policyErrors\":[{\"column\":37,\"message\":\"has a value of the wrong type\",\"line\":1}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "ssh acceptenv num": {
+  "text": "{\"ssh\":[{\"action\":\"accept\",\"acceptEnv\":[5]}]}",
+  "out": "{\"policyErrors\":[{\"column\":41,\"message\":\"has a value of the wrong type\",\"line\":1}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "tests entry unknown field": {
+  "text": "{\"tests\":[{\"src\":\"a@\",\"bogus\":1}]}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":1,\"policyErrors\":[{\"message\":\"unknown field: \\\"bogus\\\"\",\"line\":1,\"column\":31}],\"policyErrorCount\":1}"
+ },
+ "tests proto bad": {
+  "text": "{\"tests\":[{\"src\":\"a@\",\"proto\":\"bogus\"}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"invalid protocol number: \\\"bogus\\\" must be a known protocol name or valid protocol number 0-255\",\"line\":1,\"column\":31}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":1}"
+ },
+ "sshtests src bad": {
+  "text": "{\"sshTests\":[{\"src\":\"bad:host\"}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"invalid alias format: \\\"bad:host\\\"\",\"line\":1,\"column\":14}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":1}"
+ },
+ "sshtests src num": {
+  "text": "{\"sshTests\":[{\"src\":5}]}",
+  "out": "{\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":1,\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":21}],\"policyErrorCount\":1}"
+ },
+ "sshtests dst num": {
+  "text": "{\"sshTests\":[{\"src\":\"a@\",\"dst\":[5]}]}",
+  "out": "{\"testsNotRun\":1,\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":33}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "sshtests unknown": {
+  "text": "{\"sshTests\":[{\"src\":\"a@\",\"bogus\":1}]}",
+  "out": "{\"policyErrors\":[{\"message\":\"unknown field: \\\"bogus\\\"\",\"line\":1,\"column\":34}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":1}"
+ },
+ "randomize num": {
+  "text": "{\"randomizeClientPort\":5}",
+  "out": "{\"failedTestCount\":0,\"testsNotRun\":0,\"policyErrors\":[{\"message\":\"has a value of the wrong type\",\"line\":1,\"column\":24}],\"policyErrorCount\":1,\"failedTests\":[]}"
+ },
+ "top num": {
+  "text": "5",
+  "out": "{\"testsNotRun\":0,\"policyErrors\":[{\"column\":1,\"message\":\"the policy must be an object, such as {}\",\"line\":1}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0}"
+ },
+ "top null": {
+  "text": "null",
+  "out": "{\"policyErrors\":[{\"message\":\"the policy must be an object, such as {}\",\"line\":1,\"column\":1}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "dup then unknown": {
+  "text": "{\"acls\":[],\"acls\":[],\"bogus\":1}",
+  "out": "{\"policyErrors\":[{\"message\":\"\\\"acls\\\" is named twice in the same object; name it once\",\"line\":1,\"column\":12}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "unknown then dup": {
+  "text": "{\"bogus\":1,\"acls\":[],\"acls\":[]}",
+  "out": "{\"policyErrors\":[{\"message\":\"unknown field: \\\"bogus\\\"\",\"line\":1,\"column\":10}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "dup bad value": {
+  "text": "{\"acls\":[],\"acls\":5}",
+  "out": "{\"policyErrors\":[{\"message\":\"\\\"acls\\\" is named twice in the same object; name it once\",\"line\":1,\"column\":12}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ },
+ "unknown bad value": {
+  "text": "{\"bogus\":5}",
+  "out": "{\"policyErrors\":[{\"line\":1,\"column\":10,\"message\":\"unknown field: \\\"bogus\\\"\"}],\"policyErrorCount\":1,\"failedTests\":[],\"failedTestCount\":0,\"testsNotRun\":0}"
+ }
+}

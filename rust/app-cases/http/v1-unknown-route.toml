@@ -1,0 +1,19 @@
+[request]
+method = "GET"
+path = "/api/v1/nope"
+
+[request.headers]
+Authorization = "Bearer hskey-api-0123456789ab-00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+content-security-policy = "frame-ancestors 'none'"
+content-type = "text/plain; charset=utf-8"
+deprecation = "@1795564800"
+link = '<https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033>; rel="deprecation"; type="text/html"'
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

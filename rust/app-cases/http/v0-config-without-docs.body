@@ -1,0 +1,135 @@
+server_url: http://127.0.0.1:[..]
+listen_addr: 127.0.0.1:[..]
+metrics_listen_addr: ""
+unix_socket: /Users/yeheng/workspaces/headscale-rust/headscale/headscale.sock
+unix_socket_permission: "0770"
+trusted_proxies: []
+disable_check_updates: true
+noise:
+  private_key_path: /Users/yeheng/workspaces/headscale-rust/headscale/noise_private.key
+prefixes:
+  v4: 100.64.0.0/10
+  v6: fd7a:115c:a1e0::/48
+  allocation: sequential
+policy:
+  path: /Users/yeheng/workspaces/headscale-rust/headscale/policy.hujson
+  mode: file
+log:
+  level: info
+  format: text
+node:
+  expiry: 0s
+  ephemeral:
+    inactivity_timeout: 30m
+  routes:
+    ha:
+      probe_interval: 10s
+      probe_timeout: 5s
+credentials:
+  revoked_retention: 168h
+derp:
+  server:
+    enabled: false
+    region_id: 0
+    region_code: ""
+    region_name: ""
+    verify_clients: true
+    stun_listen_addr: ""
+    private_key_path: ""
+    ipv4: ""
+    ipv6: ""
+    automatically_add_embedded_derp_region: true
+  urls: []
+  paths:
+    - /Users/yeheng/workspaces/headscale-rust/headscale/derp-map.json
+  auto_update_enabled: false
+  update_frequency: 3h
+database:
+  type: sqlite
+  debug: false
+  gorm:
+    slow_threshold: 0
+    skip_err_record_not_found: false
+    parameterized_queries: false
+  sqlite:
+    path: /Users/yeheng/workspaces/headscale-rust/headscale/db.sqlite
+    write_ahead_log: false
+    wal_autocheckpoint: 1000
+  postgres:
+    host: ""
+    port: 0
+    name: ""
+    user: ""
+    pass: ""
+    ssl: "false"
+    max_open_conns: 10
+    max_idle_conns: 10
+    conn_max_idle_time_secs: 3600
+dns:
+  magic_dns: false
+  base_domain: tailnet.internal
+  override_local_dns: true
+  nameservers:
+    global: []
+    split: {}
+  search_domains: []
+  extra_records: []
+  extra_records_path: ""
+  certificates:
+    enabled: false
+    zone: ""
+  challenge:
+    propagation_timeout: 2m
+    resolvers:
+      - 9.9.9.9:53
+      - 149.112.112.112:53
+    provider: {}
+tls:
+  cert_path: ""
+  key_path: ""
+  acme:
+    hostname: ""
+    challenge_type: HTTP-01
+    http_listen: :http
+    url: ""
+    email: ""
+    cache_dir: /var/lib/headscale/cache
+oidc:
+  only_start_if_oidc_is_available: true
+  issuer: ""
+  client_id: ""
+  client_secret: ""
+  scope:
+    - openid
+    - profile
+    - email
+  extra_params: {}
+  allowed_domains: []
+  allowed_users: []
+  allowed_groups: []
+  email_verified_required: true
+  use_expiry_from_token: false
+  pkce:
+    enabled: false
+    method: S256
+logtail:
+  enabled: false
+taildrop:
+  enabled: true
+auto_update:
+  enabled: false
+  check_versions: true
+tailsql:
+  enabled: false
+  state_dir: /var/lib/headscale/tailsql
+api:
+  cors:
+    allowed_origins: []
+tuning:
+  batch_change_delay: 800ms
+  node_mapsession_buffered_chan_size: 30
+  batcher_workers: 0
+  register_cache_expiration: 15m
+  register_cache_max_entries: 1024
+  node_store_batch_size: 100
+  node_store_batch_timeout: 500ms

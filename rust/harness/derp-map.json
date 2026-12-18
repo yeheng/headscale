@@ -1,0 +1,19 @@
+{
+  "Regions": {
+    "900": {
+      "regionID": 900,
+      "regionCode": "test",
+      "regionName": "Test Region",
+      "nodes": [
+        {
+          "name": "900a",
+          "regionID": 900,
+          "hostname": "derp.test.invalid",
+          "ipv4": "192.0.2.1",
+          "derpPort": 443,
+          "stunPort": 3478
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#invalid_request","title":"The request cannot be read","status":400,"code":"invalid_request","detail":"The request cannot be read.","requestId":"[..]","object":null,"errors":[],"details":{}}

@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#invalid_scope","title":"The scope does not exist","status":422,"code":"invalid_scope","detail":"Every scope must be one the server knows; details.scopes names the others.","requestId":"[..]","object":null,"errors":[],"details":{"scopes":["nope"]}}

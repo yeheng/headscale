@@ -1,0 +1,68 @@
+[package]
+name = "state-rs"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.92"
+publish = false
+description = "The database and the node types of the headscale control server: explicit SQL on the original's schema (ADR-014)"
+
+[lib]
+name = "state_rs"
+path = "src/lib.rs"
+
+[dependencies]
+# The wire types a node's hostinfo and keys are stored as.
+tailcfg-rs = { path = "../tailcfg-rs" }
+
+# --- the connection layer ----------------------------------------------------
+# The map response builders and the state the protocol asks through. The plan
+# has `control-rs` declare the traits and this crate implement them
+# (`rust/research/core-design.md`); the batcher and the per-node connection
+# live here, and they render through the builders the golden corpus already
+# proved, rather than through a second copy of them.
+control-rs = { path = "../control-rs" }
+
+# --- the database -----------------------------------------------------------
+# Explicit SQL against the original's schema on both engines (ADR-014). No
+# ORM: the schema, the migration ledger and the column encodings are the
+# original's, and every statement in `src/db` is written out.
+sqlx = { version = "0.8", default-features = false, features = [
+    "runtime-tokio",
+    "sqlite",
+    "postgres",
+    "chrono",
+] }
+
+tokio = { version = "1", features = ["rt", "sync", "time", "macros"] }
+
+serde = { version = "1", features = ["derive"] }
+serde_json = { version = "1", features = ["raw_value"] }
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+thiserror = "2"
+tracing = "0.1"
+
+# --- credentials ------------------------------------------------------------
+# The storage form of a secret is `$sha256$<hex>`; bcrypt and Argon2id hashes
+# written by older releases still verify and are upgraded on success
+# (`hscontrol/db/secret.go`).
+sha2 = "0.10"
+hex = "0.4"
+subtle = "2"
+bcrypt = "0.17"
+argon2 = "0.5"
+# New secrets and identifiers come from the OS entropy source, as Go's
+# `crypto/rand` does through `tailscale.com/util/rands.HexString`.
+rand = "0.9"
+
+[dev-dependencies]
+tokio = { version = "1", features = ["rt-multi-thread", "macros", "time"] }
+# The same crate the secrets use, for the hash of a standardized document in
+# `tests/policy_hujson.rs`. Not a new dependency: it is already in the graph.
+sha2 = "0.10"
+
+[lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+module_name_repetitions = "allow"
+
+[workspace]

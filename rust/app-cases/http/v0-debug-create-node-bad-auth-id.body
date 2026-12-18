@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#invalid_field","title":"A field or parameter is not valid","status":422,"code":"invalid_field","detail":"A field is not valid.","requestId":"[..]","object":null,"errors":[{"location":"body.authId","message":"is not an auth ID: hskey-authreq- and 24 lower-case hex digits"}],"details":{}}

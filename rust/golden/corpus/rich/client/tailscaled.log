@@ -1,0 +1,175 @@
+2026/12/04 15:09:53 Program starting: v1.106.3-t7e9999a53, Go 1.27.4: []string{"/opt/homebrew/bin/tailscaled", "--tun=userspace-networking", "--socket=/var/folders/84/k3p54csx2pbc_8mh04_7l2040000gn/T//headscale-golden.awF3TC/rich/tailscaled-1.sock", "--state=/var/folders/84/k3p54csx2pbc_8mh04_7l2040000gn/T//headscale-golden.awF3TC/rich/tailscaled-1.state"}
+2026/12/04 15:09:53 LogID: 04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36
+2026/12/04 15:09:53 logpolicy: using system state directory "/Users/yeheng/.local/share/tailscale"
+2026/12/04 15:09:53 dns: using *dns.darwinConfigurator
+2026/12/04 15:09:53 dns down: scutil remove State:/Network/Service/FF457792-79C0-4A25-8392-D875BBEACCA6/DNS: Permission denied
+2026/12/04 15:09:53 wgengine.NewUserspaceEngine(tun "userspace-networking") ...
+2026/12/04 15:09:53 dns: using dns.noopManager
+2026/12/04 15:09:53 link state: interfaces.State{defaultRoute=en0 ifs={bridge100:[192.168.139.3/23 fd07:b51a:cc66:0:a617:db5e:ab7:e9f1/64 llu6] bridge101:[192.168.97.0/24 llu6] bridge102:[192.168.107.0/24 llu6] en0:[192.168.83.250/24 llu6] utun0:[100.82.93.36/32 fd7a:115c:a1e0::1701:5d24/128 llu6]} v4=true v6=true}
+2026/12/04 15:09:53 magicsock: disco key = d:4ee6deea1d3ca37c
+2026/12/04 15:09:53 Creating WireGuard device...
+2026/12/04 15:09:53 Bringing WireGuard device up...
+2026/12/04 15:09:53 Bringing router up...
+2026/12/04 15:09:53 Clearing router settings...
+2026/12/04 15:09:53 Starting network monitor...
+2026/12/04 15:09:53 Engine created.
+2026/12/04 15:09:53 pm: migrating "_daemon" profile to new format
+2026/12/04 15:09:53 logpolicy: using system state directory "/Users/yeheng/.local/share/tailscale"
+2026/12/04 15:09:53 linkChange: in state NoState; PAC or proxyConfig changed; updating routes
+2026/12/04 15:09:53 got LocalBackend in 9ms
+2026/12/04 15:09:53 Start
+2026/12/04 15:09:53 ipnext: active extensions: captiveportal, exitnodehealth, acme, portlist, posture, clientupdate, conn25, connreject, favorites, relayserver, routecheck, serviceclientprefs, taildrop
+2026/12/04 15:09:53 TPM: error opening: TPM not supported on this platform
+2026/12/04 15:09:53 profile data directory: profile not found
+2026/12/04 15:09:53 Backend: logs: be:04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36 fe:
+2026/12/04 15:09:53 Switching ipn state NoState -> NeedsLogin (WantRunning=false, nm=false)
+2026/12/04 15:09:53 blockEngineUpdates(true)
+2026/12/04 15:09:53 wgengine: Reconfig: configuring router
+2026/12/04 15:09:53 health(warnable=wantrunning-false): error: Tailscale is stopped.
+2026/12/04 15:09:53 wgengine: Reconfig: user dialer
+2026/12/04 15:09:53 wgengine: Reconfig: configuring DNS
+2026/12/04 15:09:53 dns: Set: {DefaultResolvers:[] Routes:{} SearchDomains:[] Hosts:0}
+2026/12/04 15:09:53 dns: Resolvercfg: {Routes:{} Hosts:0 LocalDomains:[]}
+2026/12/04 15:09:53 dns: OScfg: {}
+2026/12/04 15:09:53 localapi: [POST] /localapi/v0/check-prefs
+2026/12/04 15:09:53 localapi: [POST] /localapi/v0/start
+2026/12/04 15:09:53 control: client.Shutdown ...
+2026/12/04 15:09:53 control: mapRoutine: exiting
+2026/12/04 15:09:53 control: updateRoutine: exiting
+2026/12/04 15:09:53 control: authRoutine: exiting
+2026/12/04 15:09:53 control: Client.Shutdown done.
+2026/12/04 15:09:53 Start
+2026/12/04 15:09:53 Start: updated prefs: Prefs{ra=true dns=true want=true statefulFiltering=false url="http://127.0.0.1:64522" host="golden-1" update=check Persist=nil}, reason: [opts.UpdatePrefs]
+2026/12/04 15:09:53 generating new machine key
+2026/12/04 15:09:53 machine key written to store
+2026/12/04 15:09:53 profile data directory: profile not found
+2026/12/04 15:09:53 Backend: logs: be:04a7f66878faa4951c80c72e976c058cb3c9fa554841b1da1875d280c0411d36 fe:
+2026/12/04 15:09:53 Switching ipn state NoState -> NeedsLogin (WantRunning=true, nm=false)
+2026/12/04 15:09:53 blockEngineUpdates(true)
+2026/12/04 15:09:53 health(warnable=warming-up): error: Tailscale is starting. Please wait.
+2026/12/04 15:09:53 health(warnable=wantrunning-false): ok
+2026/12/04 15:09:53 localapi: [POST] /localapi/v0/login-interactive
+2026/12/04 15:09:53 StartLoginInteractiveAs("yeheng"): url=false
+2026/12/04 15:09:53 control: client.Login(2)
+2026/12/04 15:09:53 control: LoginInteractive -> regen=true
+2026/12/04 15:09:53 control: doLogin(regen=true, hasUrl=false)
+2026/12/04 15:09:53 control: control server key from http://127.0.0.1:64522: ts2021=[34IBB], legacy=
+2026/12/04 15:09:53 control: Generating a new nodekey.
+2026/12/04 15:09:53 control: RegisterReq: onode= node=[K0roZ] fup=false nks=false
+2026/12/04 15:09:53 control: setting empty HTTPS port with http scheme and private host 127.0.0.1
+2026/12/04 15:09:54 control: RegisterReq: got response; nodeKeyExpired=false, machineAuthorized=true; authURL=false
+2026/12/04 15:09:54 blockEngineUpdates(false)
+2026/12/04 15:09:55 taildrop: Taildrop disabled; no state directory
+2026/12/04 15:09:55 taildrop: no Taildrop directory configured
+2026/12/04 15:09:55 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/04 15:09:55 active login: alice
+2026/12/04 15:09:55 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/04 15:09:55 Switching ipn state NeedsLogin -> Starting (WantRunning=true, nm=true)
+2026/12/04 15:09:55 monitor: gateway and self IP changed: gw=192.168.83.254 self=192.168.83.250
+2026/12/04 15:09:55 magicsock: SetPrivateKey called (init)
+2026/12/04 15:09:55 wgengine: Reconfig: configuring router
+2026/12/04 15:09:55 wgengine: Reconfig: user dialer
+2026/12/04 15:09:55 tsdial: bart table size: 2
+2026/12/04 15:09:55 wgengine: Reconfig: configuring DNS
+2026/12/04 15:09:55 dns: Set: {DefaultResolvers:[] Routes:{tailnet.internal.:[]}+65arpa SearchDomains:[tailnet.internal.] Hosts:0}
+2026/12/04 15:09:55 dns: Resolvercfg: {Routes:{} Hosts:0 LocalDomains:[tailnet.internal.]+65arpa}
+2026/12/04 15:09:55 dns: OScfg: {Nameservers:[100.100.100.100 fd7a:115c:a1e0::53] SearchDomains:[tailnet.internal.] MatchDomains:[tailnet.internal.]+65arpa}
+2026/12/04 15:09:55 peerapi: serving on http://100.64.0.3:34152
+2026/12/04 15:09:55 peerapi: serving on http://[fd7a:115c:a1e0::3]:34152
+2026/12/04 15:09:55 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/04 15:09:55 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/04 15:09:55 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/04 15:09:55 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/04 15:09:55 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/04 15:09:55 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/04 15:09:56 netcheck: DetectCaptivePortal(found=false)
+2026/12/04 15:09:56 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/04 15:09:56 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/04 15:09:58 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/04 15:09:58 netcheck: UDP is blocked, trying ICMP
+2026/12/04 15:09:58 health(warnable=warming-up): ok
+2026/12/04 15:10:00 magicsock: home DERP changing from derp-0 [0ms] to derp-900 [0ms] (forced=false)
+2026/12/04 15:10:00 magicsock: home is now derp-900 (test)
+2026/12/04 15:10:00 magicsock: adding connection to derp-900 for home-keep-alive
+2026/12/04 15:10:00 magicsock: 1 active derp conns: derp-900=cr0s,wr0s
+2026/12/04 15:10:00 control: NetInfo: NetInfo{varies= ipv6=false ipv6os=true udp=false icmpv4=false derp=#900 portmap= link="" firewallmode=""}
+2026/12/04 15:10:00 derphttp.Client.Connect: connecting to derp-900 (test)
+2026/12/04 15:10:00 magicsock: endpoints changed: 192.168.83.250:62433 (local), 192.168.97.0:62433 (local), 192.168.107.0:62433 (local), 192.168.139.3:62433 (local)
+2026/12/04 15:10:00 Switching ipn state Starting -> Running (WantRunning=true, nm=true)
+2026/12/04 15:10:00 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/04 15:10:00 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/04 15:10:00 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/04 15:10:00 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v")
+2026/12/04 15:10:00 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/04 15:10:00 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address")
+2026/12/04 15:10:01 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/04 15:10:03 magicsock: [0xbe650456160] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/04 15:10:03 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/04 15:10:03 netcheck: UDP is blocked, trying ICMP
+2026/12/04 15:10:03 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/04 15:10:03 localapi: [POST] /localapi/v0/debug
+2026/12/04 15:10:03 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/04 15:10:03 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/04 15:10:04 magicsock: [0xbe650456160] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/04 15:10:04 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/04 15:10:05 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/04 15:10:05 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/04 15:10:05 wgengine: Reconfig: configuring router
+2026/12/04 15:10:05 wgengine: Reconfig: user dialer
+2026/12/04 15:10:05 tsdial: bart table size: 4
+2026/12/04 15:10:05 wgengine: Reconfig: configuring DNS
+2026/12/04 15:10:05 dns: Set: {DefaultResolvers:[] Routes:{tailnet.internal.:[]}+65arpa SearchDomains:[tailnet.internal.] Hosts:0}
+2026/12/04 15:10:05 dns: Resolvercfg: {Routes:{} Hosts:0 LocalDomains:[tailnet.internal.]+65arpa}
+2026/12/04 15:10:05 dns: OScfg: {Nameservers:[100.100.100.100 fd7a:115c:a1e0::53] SearchDomains:[tailnet.internal.] MatchDomains:[tailnet.internal.]+65arpa}
+2026/12/04 15:10:06 magicsock: [0xbe650456160] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/04 15:10:06 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/04 15:10:07 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/04 15:10:07 netcheck: UDP is blocked, trying ICMP
+2026/12/04 15:10:07 magicsock: [0xbe650456160] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/04 15:10:08 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/04 15:10:08 [RATELIMIT] format("%s: connecting to derp-%d (%v)")
+2026/12/04 15:10:09 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v") (4 dropped)
+2026/12/04 15:10:09 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/04 15:10:09 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address") (4 dropped)
+2026/12/04 15:10:09 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/04 15:10:09 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/04 15:10:09 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v")
+2026/12/04 15:10:09 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/04 15:10:09 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address")
+2026/12/04 15:10:09 magicsock: [0xbe650456160] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/04 15:10:10 health(warnable=no-derp-connection): error: Tailscale could not connect to the 'Test Region' relay server. Your Internet connection might be down, or the server might be temporarily unavailable.
+2026/12/04 15:10:10 health: connectivity impacted; triggering captive portal detection
+2026/12/04 15:10:11 magicsock: [0xbe650456160] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/04 15:10:11 [RATELIMIT] format("magicsock: [%p] derp.Recv(derp-%d): %v")
+2026/12/04 15:10:12 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/04 15:10:12 netcheck: UDP is blocked, trying ICMP
+2026/12/04 15:10:12 DetectCaptivePortal(found=false)
+2026/12/04 15:10:15 cannot fetch existing TKA state; no state directory for tailnet-lock
+2026/12/04 15:10:15 netmap: suggested exit node: no preferred DERP, try again later
+2026/12/04 15:10:15 [RATELIMIT] format("%s: connecting to derp-%d (%v)") (3 dropped)
+2026/12/04 15:10:15 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/04 15:10:16 netcheck: netcheck: UDP is blocked, trying HTTPS
+2026/12/04 15:10:16 netcheck: UDP is blocked, trying ICMP
+2026/12/04 15:10:18 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v") (4 dropped)
+2026/12/04 15:10:18 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/04 15:10:18 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address") (4 dropped)
+2026/12/04 15:10:18 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/04 15:10:18 netcheck: netcheck: DNS lookup error for "derp.test.invalid" (node "900a" region 900): lookup derp.test.invalid: no such host
+2026/12/04 15:10:18 [RATELIMIT] format("netcheck: netcheck: DNS lookup error for %q (node %q region %v): %v")
+2026/12/04 15:10:18 netcheck: netcheck.runProbe: named node "900a" has no v6 address
+2026/12/04 15:10:18 [RATELIMIT] format("netcheck: netcheck.runProbe: named node %q has no %v address")
+2026/12/04 15:10:18 derphttp.Client.Recv: connecting to derp-900 (test)
+2026/12/04 15:10:18 [RATELIMIT] format("%s: connecting to derp-%d (%v)")
+2026/12/04 15:10:20 [RATELIMIT] format("magicsock: [%p] derp.Recv(derp-%d): %v") (3 dropped)
+2026/12/04 15:10:20 magicsock: [0xbe650456160] derp.Recv(derp-900): derphttp.Client.Recv connect to region 900 (test): context deadline exceeded
+2026/12/04 15:10:20 tailscaled got signal terminated; shutting down
+2026/12/04 15:10:20 control: client.Shutdown ...
+2026/12/04 15:10:20 control: authRoutine: exiting
+2026/12/04 15:10:20 control: updateRoutine: exiting
+2026/12/04 15:10:20 control: mapRoutine: exiting
+2026/12/04 15:10:20 control: Client.Shutdown done.
+2026/12/04 15:10:20 ipnext: work queue shutdown failed: execqueue shut down
+2026/12/04 15:10:20 magicsock: closing connection to derp-900 (conn-close), age 20s
+2026/12/04 15:10:20 magicsock: 0 active derp conns
+2026/12/04 15:10:20 flushing log.
+2026/12/04 15:10:20 logger closing down

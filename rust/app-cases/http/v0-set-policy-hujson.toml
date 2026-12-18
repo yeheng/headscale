@@ -1,0 +1,26 @@
+[request]
+method = "PUT"
+path = "/api/headscale/v0/policy"
+body = """
+{
+  // a comment
+  "acls": [{"action": "accept", "src": ["*"], "dst": ["*:*"]}],
+}
+"""
+
+[request.headers]
+Authorization = "Bearer hskey-api-0123456789ab-00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+Content-Type = "application/hujson"
+
+[response]
+status = 409
+optional_headers = []
+
+[response.headers]
+content-security-policy = "frame-ancestors 'none'"
+content-type = "application/problem+json"
+headscale-commit = "f0c10b2"
+headscale-version = "v0.29.1-0.20261203200604-f0c10b2a80a6+dirty"
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

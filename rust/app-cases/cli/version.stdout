@@ -1,0 +1,4 @@
+headscale version v0.30.0-alpha.1.0.20261218103748-cd70b663a7d5
+commit: cd70b663a7d5087db7fcfe0315bd72ca91ae9607
+build time: [..]
+built with: go1.27.5 darwin/arm64

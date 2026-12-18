@@ -1,0 +1,22 @@
+[request]
+method = "OPTIONS"
+path = "/api/headscale/v0/nodes"
+
+[request.headers]
+Access-Control-Request-Headers = "authorization"
+Access-Control-Request-Method = "GET"
+Origin = "https://example.com"
+
+[response]
+status = 405
+optional_headers = []
+
+[response.headers]
+allow = "GET"
+content-security-policy = "frame-ancestors 'none'"
+content-type = "application/problem+json"
+headscale-commit = "f0c10b2"
+headscale-version = "v0.29.1-0.20261203200604-f0c10b2a80a6+dirty"
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

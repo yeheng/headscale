@@ -1,0 +1,60 @@
+[package]
+name = "spike"
+version = "0.1.0"
+edition = "2021"
+publish = false
+description = "Throwaway spike: can a real tailscaled complete the control protocol against a Rust server?"
+
+[[bin]]
+name = "spike"
+path = "src/main.rs"
+
+[dependencies]
+# --- tailscale-rs (reused) ---------------------------------------------------
+# Noise IK responder primitive (ts_noise::ik::ReceivedHandshake) and the
+# control-noise record layer (ts_control_noise::BiCodec, Role::Responder).
+ts_noise = "0.7.1"
+ts_control_noise = "0.7.1"
+# key types + `<prefix>:<64 hex>` wire encodings
+ts_keys = { version = "0.7.1", features = ["serde"] }
+# Direct dep only so `--noise-key` can rebuild a ts_keys::X25519KeyPair from
+# raw bytes; same version/features ts_noise and ts_keys pin.
+x25519-dalek = { version = "3.0.0-pre.6", features = [
+    "getrandom",
+    "reusable_secrets",
+    "static_secrets",
+    "zeroize",
+] }
+
+# --- everything else --------------------------------------------------------
+tokio = { version = "1", features = [
+    "rt-multi-thread",
+    "net",
+    "io-util",
+    "macros",
+    "time",
+    "sync",
+    "signal",
+] }
+tokio-util = { version = "0.7", features = ["codec"] }
+bytes = "1"
+futures-util = "0.3"
+pin-project-lite = "0.2"
+
+hyper = { version = "1", features = ["server", "http2", "http1"] }
+hyper-util = { version = "0.1", features = ["tokio", "server", "http2"] }
+http-body-util = "0.1"
+
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+base64 = "0.22"
+zstd = "0.13"
+chrono = { version = "0.4", default-features = false, features = ["clock", "std"] }
+
+[workspace]
+
+[profile.dev]
+# The zstd + crypto crates are slow in an unoptimised build; this spike is
+# throwaway and always run via `cargo run --release` in the evidence scripts,
+# but keep debug builds usable.
+opt-level = 1

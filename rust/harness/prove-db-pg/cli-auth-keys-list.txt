@@ -1,0 +1,4 @@
+ID  PREFIX        OWNER              REUSABLE  EPHEMERAL  EXPIRY      CREATED
+1   6ddecabfb878  alice              no        no         in 355271d  now
+2   f96b73653e10  tag:server         yes       no         in 355271d  now
+5   111122223333  carol@example.com  no        no         never       10d ago

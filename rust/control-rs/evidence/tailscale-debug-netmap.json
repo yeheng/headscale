@@ -1,0 +1,160 @@
+{
+	"AllCaps": [
+		"default-auto-update",
+		"https://tailscale.com/cap/file-sharing",
+		"https://tailscale.com/cap/is-admin",
+		"https://tailscale.com/cap/ssh",
+		"ssh-env-vars"
+	],
+	"Cached": false,
+	"CollectServices": false,
+	"DERPMap": {
+		"Regions": {
+			"900": {
+				"Nodes": [
+					{
+						"DERPPort": 443,
+						"HostName": "derp.test.invalid",
+						"IPv4": "192.0.2.1",
+						"Name": "900a",
+						"RegionID": 900,
+						"STUNPort": 3478
+					}
+				],
+				"RegionCode": "test",
+				"RegionID": 900,
+				"RegionName": "Test Region"
+			}
+		}
+	},
+	"DNS": {
+		"Domains": [
+			"tailnet.internal"
+		],
+		"ExitNodeFilteredSet": [
+			".tailnet.internal"
+		],
+		"Proxied": true
+	},
+	"DisplayMessages": null,
+	"Domain": "127.0.0.1",
+	"DomainAuditLogID": "",
+	"MachineKey": "mkey:10a7c94cbf174e08eeb7545e6bc93cc760858c14e4f2300a267574169a2a320e",
+	"NodeKey": "nodekey:180623781aec3af5ff460a703e7ab0eb44ae6fafa086593d496d1534f1955f6e",
+	"PacketFilter": [
+		{
+			"Caps": [],
+			"Dsts": [
+				{
+					"Net": "0.0.0.0/0",
+					"Ports": {
+						"First": 0,
+						"Last": 65535
+					}
+				},
+				{
+					"Net": "::/0",
+					"Ports": {
+						"First": 0,
+						"Last": 65535
+					}
+				}
+			],
+			"IPProto": [
+				6,
+				17,
+				1,
+				58
+			],
+			"SrcCaps": null,
+			"Srcs": [
+				"100.64.0.0/10",
+				"fd7a:115c:a1e0::/48"
+			]
+		}
+	],
+	"PacketFilterRules": [
+		{
+			"DstPorts": [
+				{
+					"IP": "*",
+					"Ports": {
+						"First": 0,
+						"Last": 65535
+					}
+				}
+			],
+			"SrcIPs": [
+				"100.64.0.0/10",
+				"fd7a:115c:a1e0::/48"
+			]
+		}
+	],
+	"Peers": [],
+	"SSHPolicy": {
+		"rules": []
+	},
+	"SelfNode": {
+		"Addresses": [
+			"100.64.0.1/32",
+			"fd7a:115c:a1e0::1/128"
+		],
+		"AllowedIPs": [
+			"100.64.0.1/32",
+			"fd7a:115c:a1e0::1/128"
+		],
+		"CapMap": {
+			"default-auto-update": [
+				false
+			],
+			"https://tailscale.com/cap/file-sharing": [],
+			"https://tailscale.com/cap/is-admin": [],
+			"https://tailscale.com/cap/ssh": [],
+			"ssh-env-vars": []
+		},
+		"ComputedName": "golden-1",
+		"ComputedNameWithHost": "golden-1",
+		"Created": "2026-12-04T16:00:10.885097Z",
+		"DiscoKey": "discokey:db8245cf1d3d3549dc45831f790af6b4a6cfd53524c5b8a3eecc9de5e72c1378",
+		"Endpoints": [
+			"192.168.1.2:60748",
+			"192.168.50.133:60748",
+			"192.168.97.0:60748",
+			"192.168.107.0:60748",
+			"192.168.139.3:60748"
+		],
+		"HomeDERP": 900,
+		"Hostinfo": {
+			"Hostname": "golden-1",
+			"Services": [
+				{
+					"Port": 58436,
+					"Proto": "peerapi4"
+				},
+				{
+					"Port": 58436,
+					"Proto": "peerapi6"
+				},
+				{
+					"Port": 1,
+					"Proto": "peerapi-dns-proxy"
+				}
+			]
+		},
+		"ID": 1,
+		"Key": "nodekey:180623781aec3af5ff460a703e7ab0eb44ae6fafa086593d496d1534f1955f6e",
+		"MachineAuthorized": true,
+		"Name": "golden-1.tailnet.internal.",
+		"StableID": "1",
+		"User": 1
+	},
+	"TKAEnabled": false,
+	"TKAHead": "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA",
+	"UserProfiles": {
+		"1": {
+			"DisplayName": "alice",
+			"ID": 1,
+			"LoginName": "alice"
+		}
+	}
+}

@@ -1,0 +1,1 @@
+{"principal":{"kind":"apiKey","identity":null,"user":null},"credential":{"kind":"apiKey","id":"3","prefix":"0123456789ab","expiry":null,"owner":null,"client":null},"authorization":{"scopes":["all"],"tags":null,"resources":"all"}}

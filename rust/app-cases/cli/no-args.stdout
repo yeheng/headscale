@@ -1,0 +1,66 @@
+headscale is an open source implementation of the Tailscale control server
+
+Local commands:
+
+  serve                               Run the control server
+  version                             Print the version
+  check config [file]                 Check a config file
+  check policy <file>                 Check a policy file and run its tests
+  check derp-map <file>               Check a DERP map file
+  check extra-records <file>          Check an extra records file
+  check all [config-file]             Check the config and every file it points at
+  generate private-key                Print a new private key
+  generate config                     Print a configuration file with every key
+  generate nixos-options              Print the NixOS options for services.headscale.settings
+  generate cli-reference              Print the reference page of the command line
+  generate man                        Print the man page
+  completion <shell>                  Print the completion script of a shell
+
+Server commands:
+
+  nodes list                          List the nodes (alias: ls)
+  nodes get <node>                    Show one node
+  nodes set <node>                    Change the name or expiry of a node
+  nodes expire <node>                 Log a node out
+  nodes approve <node>                Approve a device
+  nodes unapprove <node>              Take back the approval of a device
+  nodes delete <node>                 Delete a node (alias: rm)
+  nodes update-client <node>          Ask a node to update its Tailscale client
+  nodes routes list [node]            List routes (alias: ls)
+  nodes routes set <node> <routes>    Replace the enabled routes of a node (alias: approve)
+  nodes routes clear <node>           Remove all enabled routes of a node
+  nodes tags list [node]              List tags and their nodes (alias: ls)
+  nodes tags set <node> <tags>        Replace the tags of a node
+  users list                          List the users (alias: ls)
+  users get <user>                    Show one user
+  users create <name>                 Create a local user
+  users set <user>                    Change a local user
+  users delete <user>                 Delete a user with its keys (alias: rm)
+  auth register <auth-id> <user>      Register a node that waits to join
+  auth approve <auth-id>              Let an SSH check pass
+  auth reject <auth-id>               Refuse a registration or an SSH check
+  auth keys list                      List the auth keys (alias: ls)
+  auth keys get <key>                 Show one auth key
+  auth keys create <owner>            Create an auth key
+  auth keys delete <key>              Revoke an auth key (alias: rm)
+  api whoami                          Show who the server sees calling
+  api keys list                       List the API keys (alias: ls)
+  api keys get <key>                  Show one API key
+  api keys create                     Create an API key
+  api keys delete <key>               Revoke an API key (alias: rm)
+  api oauth-clients list              List the OAuth clients (alias: ls)
+  api oauth-clients get <client>      Show one OAuth client
+  api oauth-clients create <scopes>   Create an OAuth client
+  api oauth-clients delete <client>   Revoke an OAuth client (alias: rm)
+  policy get                          Print the policy
+  policy set <file>                   Replace the policy
+  policy reload                       Read the policy again from where it is kept
+
+Debug:
+
+  debug health                        Check that the server is healthy
+  debug create-node                   Make a registration of a made-up node, for tests
+  debug mockoidc                      Run a mock OIDC server for tests
+
+Server commands take -o json, which prints the API object.
+See `headscale <command> --help` for examples.

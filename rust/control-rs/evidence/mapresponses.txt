@@ -1,0 +1,9 @@
+mapresponses/1/2026-12-05T00-00-10.885880-full.json
+mapresponses/1/2026-12-05T00-00-10.904334-self.json
+mapresponses/1/2026-12-05T00-00-15.406709-self.json
+mapresponses/1/2026-12-05T00-00-15.407532-self.json
+mapresponses/1/2026-12-05T00-00-37.626407-full.json
+mapresponses/1/2026-12-05T00-00-37.626407-self.json
+mapresponses/1/2026-12-05T00-00-37.628456-self.json
+mapresponses/1/2026-12-05T00-00-42.131252-self.json
+mapresponses/1/2026-12-05T00-00-42.132067-self.json

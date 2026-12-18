@@ -1,0 +1,7 @@
+[args]
+"check"
+"policy"
+"ok.hujson"
+
+[exit]
+code = 0

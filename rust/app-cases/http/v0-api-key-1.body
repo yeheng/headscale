@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#not_found","title":"The resource does not exist","status":404,"code":"not_found","detail":"No API key has this ID.","requestId":"[..]","object":{"kind":"apiKey","id":"1","name":""},"errors":[],"details":{}}

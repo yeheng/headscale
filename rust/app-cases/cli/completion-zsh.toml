@@ -1,0 +1,6 @@
+[args]
+"completion"
+"zsh"
+
+[exit]
+code = 0

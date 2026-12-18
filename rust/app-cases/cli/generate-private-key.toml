@@ -1,0 +1,6 @@
+[args]
+"generate"
+"private-key"
+
+[exit]
+code = 0

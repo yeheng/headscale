@@ -1,0 +1,2 @@
+# The global ignore drops *.log; the evidence keeps its server and client logs.
+!*.log

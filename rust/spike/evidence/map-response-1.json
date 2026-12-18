@@ -1,0 +1,91 @@
+{
+  "Node": {
+    "ID": 1,
+    "StableID": "1",
+    "Name": "spike-1.tailnet.internal.",
+    "User": 1,
+    "Key": "nodekey:88edcedc568562efd9d036ea8a36af036cf795057c8582cf68cfee47165eea73",
+    "DiscoKey": "discokey:00e6dadbe40ed0f63f5651a7a65510b8ffe68f5ae9612f45c60b0136d25cf637",
+    "Addresses": [
+      "100.64.0.1/32",
+      "fd7a:115c:a1e0::1/128"
+    ],
+    "AllowedIPs": [
+      "100.64.0.1/32",
+      "fd7a:115c:a1e0::1/128"
+    ],
+    "Hostinfo": {
+      "Hostname": "spike-1"
+    },
+    "Created": "2026-12-04T04:17:46.180899000Z",
+    "MachineAuthorized": true,
+    "CapMap": {
+      "default-auto-update": [
+        "false"
+      ],
+      "https://tailscale.com/cap/file-sharing": [],
+      "https://tailscale.com/cap/is-admin": [],
+      "https://tailscale.com/cap/ssh": [],
+      "ssh-env-vars": []
+    }
+  },
+  "DERPMap": {
+    "Regions": {
+      "1": {
+        "RegionID": 1,
+        "RegionCode": "spike",
+        "RegionName": "Spike Local",
+        "Nodes": [
+          {
+            "Name": "1",
+            "RegionID": 1,
+            "HostName": "127.0.0.1",
+            "DERPPort": 18080,
+            "InsecureForTests": true
+          }
+        ]
+      }
+    }
+  },
+  "DNSConfig": {
+    "Domains": [
+      "tailnet.internal"
+    ],
+    "Proxied": true,
+    "ExitNodeFilteredSet": [
+      ".tailnet.internal"
+    ]
+  },
+  "Domain": "127.0.0.1",
+  "CollectServices": false,
+  "PacketFilters": {
+    "base": [
+      {
+        "SrcIPs": [
+          "100.64.0.0/10",
+          "fd7a:115c:a1e0::/48"
+        ],
+        "DstPorts": [
+          {
+            "IP": "*",
+            "Ports": {
+              "First": 0,
+              "Last": 65535
+            }
+          }
+        ]
+      }
+    ]
+  },
+  "UserProfiles": [
+    {
+      "ID": 1,
+      "LoginName": "spike@example.com",
+      "DisplayName": "spike"
+    }
+  ],
+  "SSHPolicy": {
+    "rules": []
+  },
+  "ControlTime": "2026-12-04T04:17:46.181482000Z"
+}

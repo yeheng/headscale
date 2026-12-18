@@ -1,0 +1,19 @@
+[request]
+method = "OPTIONS"
+path = "/api/headscale/h%C3%A9llo%20w%C3%B6rld/nodes"
+
+[request.headers]
+Access-Control-Request-Headers = "authorization"
+Access-Control-Request-Method = "GET"
+Origin = "https://example.com"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-security-policy = "frame-ancestors 'none'"
+content-type = "text/plain; charset=utf-8"
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

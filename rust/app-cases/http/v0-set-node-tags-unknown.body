@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#tags_not_permitted","title":"The tags are not in the policy","status":422,"code":"tags_not_permitted","detail":"Every tag must be in tagOwners of the policy; details.tags names the others.","requestId":"[..]","object":null,"errors":[],"details":{"tags":["tag:nope"]}}

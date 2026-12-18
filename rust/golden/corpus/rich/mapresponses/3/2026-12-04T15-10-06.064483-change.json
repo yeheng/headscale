@@ -1,0 +1,50 @@
+{
+  "PeersChanged": [
+    {
+      "ID": 4,
+      "StableID": "4",
+      "Name": "golden-4.tailnet.internal.",
+      "User": 2,
+      "Key": "nodekey:f639dfd178073b2a83336ec204ffee1f48a61b50491b9142db02ac67add95a33",
+      "DiscoKey": "discokey:6f8f618b04091bbd2164c5de09da1c3d06b210b21d5cdf038a7c49f9d331d627",
+      "Addresses": [
+        "100.64.0.4/32",
+        "fd7a:115c:a1e0::4/128"
+      ],
+      "AllowedIPs": [
+        "100.64.0.4/32",
+        "fd7a:115c:a1e0::4/128"
+      ],
+      "Hostinfo": {
+        "OS": "macOS",
+        "Hostname": "golden-4",
+        "Services": [
+          {
+            "Proto": "peerapi4",
+            "Port": 37067
+          },
+          {
+            "Proto": "peerapi6",
+            "Port": 37067
+          }
+        ]
+      },
+      "Created": "2026-12-04T07:10:03.372Z",
+      "Cap": 152,
+      "Online": true
+    }
+  ],
+  "UserProfiles": [
+    {
+      "ID": 1,
+      "LoginName": "alice",
+      "DisplayName": "alice"
+    },
+    {
+      "ID": 2,
+      "LoginName": "bob",
+      "DisplayName": "bob"
+    }
+  ],
+  "ControlTime": "2026-12-04T15:10:06.064273+08:00"
+}

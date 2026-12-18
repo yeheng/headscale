@@ -1,0 +1,14 @@
+[request]
+method = "GET"
+path = "/api/v2/tailnet/-/devices"
+
+[response]
+status = 401
+optional_headers = []
+
+[response.headers]
+content-security-policy = "frame-ancestors 'none'"
+content-type = "application/json"
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

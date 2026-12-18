@@ -1,0 +1,21 @@
+[request]
+method = "POST"
+path = "/api/v1/auth/register"
+body = '{"user": "1", "authId": "hskey-authreq-000000000000000000000002"}'
+
+[request.headers]
+Authorization = "Bearer hskey-api-0123456789ab-00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+Content-Type = "application/json"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-security-policy = "frame-ancestors 'none'"
+content-type = "application/json"
+deprecation = "@1795564800"
+link = '<https://github.com/juanfont/headscale/blob/main/CHANGELOG.md#apiv1-is-deprecated-and-removed-in-033>; rel="deprecation"; type="text/html"'
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

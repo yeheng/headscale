@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#scope_requires_tags","title":"The scopes need tags","status":422,"code":"scope_requires_tags","detail":"These scopes make tagged keys and nodes, so the client needs tags; details.scopes names them.","requestId":"[..]","object":null,"errors":[],"details":{"scopes":["devices:core"]}}

@@ -1,0 +1,6 @@
+[args]
+"generate"
+"config"
+
+[exit]
+code = 0

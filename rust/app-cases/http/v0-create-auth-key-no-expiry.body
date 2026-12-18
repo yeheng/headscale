@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#expiry_required","title":"An expiry is required","status":422,"code":"expiry_required","detail":"Send an expiry; a key has one.","requestId":"[..]","object":null,"errors":[],"details":{}}

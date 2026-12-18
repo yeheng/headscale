@@ -1,0 +1,1 @@
+{"policy":"{\"acls\":[{\"action\":\"accept\",\"src\":[\"*\"],\"dst\":[\"*:*\"]}]}","updated":null,"mode":"file","path":"/Users/yeheng/workspaces/headscale-rust/headscale/policy.hujson"}

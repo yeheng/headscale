@@ -1,0 +1,17 @@
+[request]
+method = "GET"
+path = "/api/h%C3%A9llo%20w%C3%B6rld/v0/auth-keys?tag=tag:server"
+
+[request.headers]
+Authorization = "Bearer hskey-api-0123456789ab-00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+
+[response]
+status = 404
+optional_headers = []
+
+[response.headers]
+content-security-policy = "frame-ancestors 'none'"
+content-type = "text/plain; charset=utf-8"
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

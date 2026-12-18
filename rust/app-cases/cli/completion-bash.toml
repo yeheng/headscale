@@ -1,0 +1,6 @@
+[args]
+"completion"
+"bash"
+
+[exit]
+code = 0

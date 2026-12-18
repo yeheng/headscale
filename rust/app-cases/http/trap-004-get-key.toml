@@ -1,0 +1,15 @@
+[request]
+method = "GET"
+path = "/key?v=2147483648"
+
+[response]
+status = 200
+optional_headers = []
+
+[response.headers]
+access-control-allow-origin = "*"
+content-security-policy = "frame-ancestors 'none'"
+content-type = "application/json"
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

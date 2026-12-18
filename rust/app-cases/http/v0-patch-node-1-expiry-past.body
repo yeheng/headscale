@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#expiry_in_past","title":"The expiry is in the past","status":422,"code":"expiry_in_past","detail":"The expiry is before now; send \"now\" to expire the node at the server's clock.","requestId":"[..]","object":null,"errors":[],"details":{}}

@@ -1,0 +1,17 @@
+PASS netmap keys: identical
+PASS SelfNode keys (vs the Go client's, plus the server's dumped entries): identical
+PASS DNS keys: identical
+PASS DERPMap regions: identical
+PASS PacketFilterRules[0] keys: identical
+PASS SelfNode.CapMap keys: identical
+PASS SelfNode.Hostinfo keys: identical
+PASS first map keys (vs the Go simple scenario's first map): identical
+PASS first map: SSHPolicy: identical
+PASS first map: Debug: identical
+PASS first map: DNSConfig: identical
+PASS first map: DERPMap: identical
+PASS first map: Domain: identical
+PASS first map: PacketFilters keys: identical
+PASS first map: UserProfiles[0] keys: identical
+PASS first map: no Peers with one node: identical
+RESULT: PASS

@@ -1,0 +1,22 @@
+[request]
+method = "POST"
+path = "/api/headscale/v0/auth-keys"
+body = '{"userId": "1", "expiry": "2999-01-01T00:00:00Z"}'
+
+[request.headers]
+Authorization = "Bearer hskey-api-0123456789ab-00112233445566778899aabbccddeeff00112233445566778899aabbccddeeff"
+Content-Type = "application/json"
+
+[response]
+status = 201
+optional_headers = []
+
+[response.headers]
+content-security-policy = "frame-ancestors 'none'"
+content-type = "application/json"
+headscale-commit = "f0c10b2"
+headscale-version = "v0.29.1-0.20261203200604-f0c10b2a80a6+dirty"
+location = "/api/headscale/v0/auth-keys/6"
+referrer-policy = "no-referrer"
+x-content-type-options = "nosniff"
+x-frame-options = "DENY"

@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#invalid_field","title":"A field or parameter is not valid","status":422,"code":"invalid_field","detail":"A field or parameter is not valid.","requestId":"[..]","object":null,"errors":[{"location":"body.name","message":"expected length <= 254"}],"details":{}}

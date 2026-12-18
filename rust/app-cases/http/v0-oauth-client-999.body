@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#not_found","title":"The resource does not exist","status":404,"code":"not_found","detail":"Nothing has this ID. A path takes the client ID.","requestId":"[..]","object":null,"errors":[],"details":{}}

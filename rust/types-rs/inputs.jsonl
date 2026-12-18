@@ -1,0 +1,113 @@
+{"fn": "ValidateEmail", "args": [""]}
+{"fn": "ValidateEmail", "args": ["dave@example.com"]}
+{"fn": "ValidateEmail", "args": ["a.b+c@sub.example.org"]}
+{"fn": "ValidateEmail", "args": ["dave"]}
+{"fn": "ValidateEmail", "args": ["@example.com"]}
+{"fn": "ValidateEmail", "args": ["Dave <dave@example.com>"]}
+{"fn": "ValidateEmail", "args": ["dave@example.com (work)"]}
+{"fn": "ValidateEmail", "args": [" dave@example.com"]}
+{"fn": "ValidateEmail", "args": ["a@b@c"]}
+{"fn": "ValidateUserText", "args": [""]}
+{"fn": "ValidateUserText", "args": ["Alice A."]}
+{"fn": "ValidateUserText", "args": ["Åse Ødegård"]}
+{"fn": "ValidateUserText", "args": ["Ελένη"]}
+{"fn": "ValidateUserText", "args": ["Ирина"]}
+{"fn": "ValidateUserText", "args": ["a\u0000b"]}
+{"fn": "ValidateUserText", "args": ["\u001b]0;pwn\u0007"]}
+{"fn": "ValidateUserText", "args": ["a\nb"]}
+{"fn": "ValidateUserText", "args": ["ab"]}
+{"fn": "ValidateUserText", "args": ["ab"]}
+{"fn": "ValidateUserText", "args": ["evil‮gnp.exe"]}
+{"fn": "ValidateUserText", "args": ["a‪b"]}
+{"fn": "ValidateUserText", "args": ["a⁦b"]}
+{"fn": "ValidateUserText", "args": ["a⁩b"]}
+{"fn": "ValidateProfilePicURL", "args": [""]}
+{"fn": "ValidateProfilePicURL", "args": ["https://example.com/a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["http://example.com:8080/a?b=c"]}
+{"fn": "ValidateProfilePicURL", "args": ["HTTPS://example.com/a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["http://192.0.2.1/a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["http://[2001:db8::1]/a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["javascript:alert(1)"]}
+{"fn": "ValidateProfilePicURL", "args": ["/a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["//example.com/a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["ftp://example.com/a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["data:image/png;base64,AAAA"]}
+{"fn": "ValidateProfilePicURL", "args": ["https://"]}
+{"fn": "ValidateProfilePicURL", "args": ["https:///a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["https://exa\nmple.com/"]}
+{"fn": "ValidateProfilePicURL", "args": ["https://user:pass@example.com/a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["https://user@example.com/a.png"]}
+{"fn": "ValidateProfilePicURL", "args": ["https://:443/a.png"]}
+{"fn": "ValidateGivenName", "args": ["test", "example.com"]}
+{"fn": "ValidateGivenName", "args": ["", "example.com"]}
+{"fn": "ValidateGivenName", "args": ["not valid", "example.com"]}
+{"fn": "ValidateGivenName", "args": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "example.com"]}
+{"fn": "ValidateGivenName", "args": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.example.com"]}
+{"fn": "ValidateGivenName", "args": ["aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "example.com"]}
+{"fn": "ValidateGivenName", "args": ["node-1", ""]}
+{"fn": "ValidateGivenName", "args": ["node-1", "tailnet.internal"]}
+{"fn": "PortFromAddr", "args": [":http"]}
+{"fn": "PortFromAddr", "args": [":80"]}
+{"fn": "PortFromAddr", "args": ["0.0.0.0:80"]}
+{"fn": "PortFromAddr", "args": [":https"]}
+{"fn": "PortFromAddr", "args": ["0.0.0.0:443"]}
+{"fn": "PortFromAddr", "args": ["[::]:8080"]}
+{"fn": "PortFromAddr", "args": ["192.168.1.1:8080"]}
+{"fn": "PortFromAddr", "args": [""]}
+{"fn": "PortFromAddr", "args": ["0.0.0.0"]}
+{"fn": "PortFromAddr", "args": [":bogus"]}
+{"fn": "PortFromAddr", "args": [":65535"]}
+{"fn": "PortFromAddr", "args": [":65536"]}
+{"fn": "PortFromAddr", "args": [":-1"]}
+{"fn": "PortFromAddr", "args": [":+80"]}
+{"fn": "CleanIdentifier", "args": [""]}
+{"fn": "CleanIdentifier", "args": ["oidc/sub"]}
+{"fn": "CleanIdentifier", "args": ["oidc//sub"]}
+{"fn": "CleanIdentifier", "args": ["oidc/sub/"]}
+{"fn": "CleanIdentifier", "args": ["oidc//sub///id//"]}
+{"fn": "CleanIdentifier", "args": ["http://example.com/path"]}
+{"fn": "CleanIdentifier", "args": ["http://example.com//path///resource"]}
+{"fn": "CleanIdentifier", "args": ["https://example.com///path//"]}
+{"fn": "CleanIdentifier", "args": ["https://login.microsoftonline.com//v2.0/I-70OQnj3TogrNSfkZQqB3f7dGwyBWSm1dolHNKrMzQ"]}
+{"fn": "CleanIdentifier", "args": ["ftp://example.com//resource//"]}
+{"fn": "CleanIdentifier", "args": ["///"]}
+{"fn": "CleanIdentifier", "args": ["/path//to///resource"]}
+{"fn": "CleanIdentifier", "args": ["ldap://example.org//path//to//resource"]}
+{"fn": "CleanIdentifier", "args": ["  padded  "]}
+{"fn": "CleanIdentifier", "args": ["HTTP://example.com/path"]}
+{"fn": "CleanIdentifier", "args": ["a:b:c"]}
+{"fn": "CleanIdentifier", "args": ["oidc / sub"]}
+{"fn": "HideSecrets", "args": ["/api/v1/auth-keys/hskey-auth-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/register/hskey-authreq-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/x/hskey-api-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET/y"]}
+{"fn": "HideSecrets", "args": ["/api/v1/auth-keys/HSKey-Auth-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/a/b"]}
+{"fn": "HideSecrets", "args": ["/x/tskey-client-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/hskey-client-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/hskey-oauthtok-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/tskey-client-0123456789AB-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/oauth-clients/hskey-api-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/oauth-clients/HSKEY-API-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/oauth-clients/hskey-auth-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/oauth-clients/HSKEY-AUTH-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/oauth-clients/hskey-client-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/oauth-clients/HSKEY-CLIENT-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/oauth-clients/tskey-client-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/oauth-clients/TSKEY-CLIENT-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/oauth-clients/hskey-oauthtok-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "HideSecrets", "args": ["/api/v1/oauth-clients/HSKEY-OAUTHTOK-0123456789ab-SECRETSECRETSECRETSECRETSECRETSECRETSECRET"]}
+{"fn": "ResolveSecret", "args": ["oidc.client_secret", "hunter2"]}
+{"fn": "ResolveSecret", "args": ["oidc.client_secret", ""]}
+{"fn": "ResolveSecret", "args": ["oidc.client_secret", "file:/Users/yeheng/workspaces/headscale-rust/headscale/rust/types-rs/testdata/secret.txt"]}
+{"fn": "ResolveSecret", "args": ["oidc.client_secret", "file:/Users/yeheng/workspaces/headscale-rust/headscale/rust/types-rs/testdata/missing.txt"]}
+{"fn": "ResolveSecret", "args": ["oidc.client_secret", "file:/Users/yeheng/workspaces/headscale-rust/headscale/rust/types-rs/testdata/empty.txt"]}
+{"fn": "ResolveSecret", "args": ["oidc.client_secret", "file:${HEADSCALE_TYPES_RS_UNSET}/secret.txt"]}
+{"fn": "DefaultBatcherWorkersFor", "args": [1]}
+{"fn": "DefaultBatcherWorkersFor", "args": [2]}
+{"fn": "DefaultBatcherWorkersFor", "args": [4]}
+{"fn": "DefaultBatcherWorkersFor", "args": [8]}
+{"fn": "DefaultBatcherWorkersFor", "args": [12]}
+{"fn": "DefaultBatcherWorkersFor", "args": [16]}
+{"fn": "DefaultBatcherWorkersFor", "args": [20]}
+{"fn": "DefaultBatcherWorkersFor", "args": [24]}

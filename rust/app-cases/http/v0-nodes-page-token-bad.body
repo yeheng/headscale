@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#invalid_page_token","title":"The page token is not valid","status":422,"code":"invalid_page_token","detail":"The page token is not one this server made for this list and these filters; start again from the first page.","requestId":"[..]","object":null,"errors":[],"details":{}}

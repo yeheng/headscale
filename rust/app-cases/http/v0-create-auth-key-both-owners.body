@@ -1,0 +1,1 @@
+{"type":"https://headscale.net/stable/ref/api/problems/#owner_conflict","title":"The owner is not one user or tags","status":422,"code":"owner_conflict","detail":"Send userId or tags, not both.","requestId":"[..]","object":null,"errors":[],"details":{}}
