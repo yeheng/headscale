@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/stretchr/testify/assert"
@@ -30,8 +31,10 @@ func TestURLKeys(t *testing.T) {
 		// url, urls or address, and keys whose example holds a URL; not maps
 		// or pointers without one. List any other URL key in URLKeys by hand.
 		name := f.Path[strings.LastIndex(f.Path, ".")+1:]
-		if typ == reflect.TypeFor[HTTPURL]() || strings.HasSuffix(name, "url") || strings.HasSuffix(name, "urls") ||
-			strings.HasSuffix(name, "address") || strings.Contains(f.Field.Tag.Get("example"), "://") {
+		if typ == reflect.TypeFor[HTTPURL]() || strings.HasSuffix(name, "url") ||
+			strings.HasSuffix(name, "urls") ||
+			strings.HasSuffix(name, "address") ||
+			strings.Contains(f.Field.Tag.Get("example"), "://") {
 			assert.Contains(t, URLKeys, f.Path)
 		}
 	}
@@ -51,7 +54,7 @@ func TestConfigFields(t *testing.T) {
 		"unix_socket",
 		"unix_socket_permission",
 		"trusted_proxies",
-		"disable_check_updates",
+		"check_updates",
 		"noise.private_key_path",
 		"prefixes.v4",
 		"prefixes.v6",
@@ -60,6 +63,7 @@ func TestConfigFields(t *testing.T) {
 		"policy.mode",
 		"log.level",
 		"log.format",
+		"node.device_approval",
 		"node.expiry",
 		"node.ephemeral.inactivity_timeout",
 		"node.routes.ha.probe_interval",
@@ -74,11 +78,10 @@ func TestConfigFields(t *testing.T) {
 		"derp.server.private_key_path",
 		"derp.server.ipv4",
 		"derp.server.ipv6",
-		"derp.server.automatically_add_embedded_derp_region",
+		"derp.server.add_region_to_map",
 		"derp.urls",
 		"derp.paths",
-		"derp.auto_update_enabled",
-		"derp.update_frequency",
+		"derp.refresh_interval",
 		"database.type",
 		"database.debug",
 		"database.gorm.slow_threshold",
@@ -113,27 +116,27 @@ func TestConfigFields(t *testing.T) {
 		"tls.key_path",
 		"tls.acme.hostname",
 		"tls.acme.challenge_type",
-		"tls.acme.http_listen",
+		"tls.acme.http_listen_addr",
 		"tls.acme.url",
 		"tls.acme.email",
 		"tls.acme.cache_dir",
-		"oidc.only_start_if_oidc_is_available",
+		"oidc.require_provider_at_startup",
 		"oidc.issuer",
 		"oidc.client_id",
 		"oidc.client_secret",
 		"oidc.scope",
 		"oidc.extra_params",
 		"oidc.allowed_domains",
-		"oidc.allowed_users",
+		"oidc.allowed_emails",
 		"oidc.allowed_groups",
-		"oidc.email_verified_required",
+		"oidc.require_verified_email",
 		"oidc.use_expiry_from_token",
 		"oidc.pkce.enabled",
 		"oidc.pkce.method",
 		"logtail.enabled",
 		"taildrop.enabled",
 		"auto_update.enabled",
-		"auto_update.check_versions",
+		"auto_update.check_client_versions",
 		"tailsql.enabled",
 		"tailsql.state_dir",
 		"cli.address",
@@ -141,6 +144,8 @@ func TestConfigFields(t *testing.T) {
 		"cli.timeout",
 		"cli.insecure",
 		"api.cors.allowed_origins",
+		"api.rate_limit.requests",
+		"api.rate_limit.window",
 		"tuning.batch_change_delay",
 		"tuning.node_mapsession_buffered_chan_size",
 		"tuning.batcher_workers",
@@ -150,7 +155,11 @@ func TestConfigFields(t *testing.T) {
 		"tuning.node_store_batch_timeout",
 	}
 	// dns.extra_records is a list, a leaf like any other.
-	wantOpen := []string{"dns.nameservers.split", "dns.challenge.provider", "oidc.extra_params"}
+	wantOpen := []string{
+		"dns.nameservers.split",
+		"dns.challenge.provider",
+		"oidc.extra_params",
+	}
 
 	var cfg Config
 
@@ -239,6 +248,7 @@ func TestConfigTree(t *testing.T) {
 		"cli",
 		"api",
 		"api.cors",
+		"api.rate_limit",
 		"tuning",
 	}
 
@@ -300,7 +310,8 @@ func newDocSchema(tree []ConfigField) docSchema {
 		first, _, nested := strings.Cut(f.Path, ".")
 		s.top[first] = true
 
-		if last := f.Path[strings.LastIndex(f.Path, ".")+1:]; nested && snakeCase.MatchString(last) {
+		if last := f.Path[strings.LastIndex(f.Path, ".")+1:]; nested &&
+			snakeCase.MatchString(last) {
 			s.lastSegments[last] = true
 		}
 
@@ -384,7 +395,10 @@ func (s docSchema) unknownKeys(text string) []string {
 }
 
 func (s docSchema) goFieldNames(text string) []string {
-	return slices.DeleteFunc(bareWords(text), func(w string) bool { return !s.goNames[w] })
+	return slices.DeleteFunc(
+		bareWords(text),
+		func(w string) bool { return !s.goNames[w] },
+	)
 }
 
 // markup is what Markdown swallows as HTML, or a template engine runs.
@@ -411,9 +425,13 @@ func undocumentedValues(tree []ConfigField) []string {
 		e, ok := reflect.TypeAssert[enum](f.Value)
 		prefix := f.Field.Type.Name() + "="
 
-		if !ok || !slices.ContainsFunc(slices.Collect(maps.Keys(configValueDocs)), func(k string) bool {
-			return strings.HasPrefix(k, prefix)
-		}) {
+		if !ok ||
+			!slices.ContainsFunc(
+				slices.Collect(maps.Keys(configValueDocs)),
+				func(k string) bool {
+					return strings.HasPrefix(k, prefix)
+				},
+			) {
 			continue
 		}
 
@@ -459,27 +477,39 @@ func TestConfigDocsStyle(t *testing.T) {
 			accepts: []string{"See [DNS](https://headscale.net/stable/ref/dns/)."},
 		},
 		{
-			name:    "keys in backticks",
-			check:   schema.bareKeys,
-			rejects: []string{"Requires dns.base_domain.", "Applied only when write_ahead_log is true."},
-			accepts: []string{"Each node below `dns.base_domain`, as the policy allows; see [DNS](https://headscale.net/stable/ref/dns/)."},
+			name:  "keys in backticks",
+			check: schema.bareKeys,
+			rejects: []string{
+				"Requires dns.base_domain.",
+				"Applied only when write_ahead_log is true.",
+			},
+			accepts: []string{
+				"Each node below `dns.base_domain`, as the policy allows; see [DNS](https://headscale.net/stable/ref/dns/).",
+			},
 		},
 		{
 			name:    "backticked keys exist",
 			check:   schema.unknownKeys,
 			rejects: []string{"Set `dns.challenge.provider.name`."},
-			accepts: []string{"Set `dns.challenge.provider.<setting>` or `dns.base_domain`, e.g. `1.1.1.1:53` in `config.yaml`."},
+			accepts: []string{
+				"Set `dns.challenge.provider.<setting>` or `dns.base_domain`, e.g. `1.1.1.1:53` in `config.yaml`.",
+			},
 		},
 		{
 			name:    "no Go field names",
 			check:   schema.goFieldNames,
-			rejects: []string{"Reloads every UpdateFrequency."},
+			rejects: []string{"Reloads every RefreshInterval."},
 			accepts: []string{"Requires MagicDNS and an IPv4 address."},
 		},
 		{
-			name:    "no markup Markdown or templates eat",
-			check:   schema.markup,
-			rejects: []string{"Reads file:<path>.", "Shows {{ .Name }}.", "Shows {% raw %}.", "Shows {# note #}."},
+			name:  "no markup Markdown or templates eat",
+			check: schema.markup,
+			rejects: []string{
+				"Reads file:<path>.",
+				"Shows {{ .Name }}.",
+				"Shows {% raw %}.",
+				"Shows {# note #}.",
+			},
 			accepts: []string{"Reads `file:<path>`; shows `<redacted>`."},
 		},
 	}
@@ -510,4 +540,39 @@ func TestConfigDocsStyle(t *testing.T) {
 		assert.Empty(t, undocumentedValues(tree))
 		assert.NotEmpty(t, ConfigValueDoc(reflect.TypeFor[PolicyMode](), "database"))
 	})
+}
+
+// TestConfigKeyNaming holds the naming rules in the comment of [Config]. It
+// rejects the shapes they ban; that a name reads as a verb phrase is left to
+// review.
+func TestConfigKeyNaming(t *testing.T) {
+	// Each exception with its reason.
+	except := map[string]string{
+		"database.gorm.skip_err_record_not_found": "debug-only; goes with a rework of query logging",
+	}
+
+	badBool := regexp.MustCompile(`^(enable|disable|no|skip|ignore)_|_enabled$`)
+	badDuration := regexp.MustCompile(`_(secs|seconds|ms|frequency)$`)
+
+	for _, f := range ConfigFields(&Config{}) {
+		if except[f.Path] != "" {
+			continue
+		}
+
+		name := f.Path[strings.LastIndex(f.Path, ".")+1:]
+
+		switch f.Field.Type {
+		case reflect.TypeFor[bool]():
+			assert.NotRegexp(t, badBool, name, "%s: boolean", f.Path)
+		case reflect.TypeFor[time.Duration]():
+			assert.NotRegexp(t, badDuration, name, "%s: duration", f.Path)
+		case reflect.TypeFor[ListenAddr]():
+			assert.Truef(
+				t,
+				strings.HasSuffix(name, "listen_addr"),
+				"%s: listen address",
+				f.Path,
+			)
+		}
+	}
 }

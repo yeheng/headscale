@@ -21,6 +21,17 @@ func (h *Headscale) WindowsConfigMessage(
 	_, _ = writer.Write([]byte(templates.Windows(h.cfg.ServerURL).Render()))
 }
 
+// DeviceApprovalMessage tells an administrator how to approve a device. The
+// Tailscale client sends the user of a waiting device to this address.
+func (h *Headscale) DeviceApprovalMessage(
+	writer http.ResponseWriter,
+	req *http.Request,
+) {
+	writer.Header().Set("Content-Type", "text/html; charset=utf-8")
+	writer.WriteHeader(http.StatusOK)
+	_, _ = writer.Write([]byte(templates.DeviceApproval().Render()))
+}
+
 // AppleConfigMessage shows a simple message in the browser to point the user to the iOS/MacOS profile and instructions for how to install it.
 func (h *Headscale) AppleConfigMessage(
 	writer http.ResponseWriter,
@@ -37,7 +48,11 @@ func (h *Headscale) ApplePlatformConfig(
 ) {
 	platform := chi.URLParam(req, "platform")
 	if platform == "" {
-		httpError(writer, NewHTTPError(http.StatusBadRequest, "no platform specified", nil))
+		httpError(
+			writer,
+			NewHTTPError(http.StatusBadRequest, "no platform specified", nil),
+		)
+
 		return
 	}
 
@@ -51,14 +66,23 @@ func (h *Headscale) ApplePlatformConfig(
 
 	payloadType, ok := applePayloadType[platform]
 	if !ok {
-		httpError(writer, NewHTTPError(http.StatusBadRequest, "platform must be ios, macos-app-store or macos-standalone", nil))
+		httpError(
+			writer,
+			NewHTTPError(
+				http.StatusBadRequest,
+				"platform must be ios, macos-app-store or macos-standalone",
+				nil,
+			),
+		)
+
 		return
 	}
 
 	platformConfig.PayloadType = payloadType
 
 	var payload bytes.Buffer
-	if err := payloadTemplate.Execute(&payload, platformConfig); err != nil { //nolint:noinlineerr
+	//nolint:noinlineerr
+	if err := payloadTemplate.Execute(&payload, platformConfig); err != nil {
 		httpError(writer, err)
 		return
 	}

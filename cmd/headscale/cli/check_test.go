@@ -42,6 +42,8 @@ var checkFiles = map[string]string{
 	"badgroup.hujson":  `{"acls": [{"action": "accept", "src": ["group:missing"], "dst": ["*:*"]}]}`,
 	"derp.yaml":        derpMap,
 	"emptyderp.yaml":   "{}",
+	"badderp.yaml":     "regions: [",
+	"badderpcfg.yaml":  validConfig + "derp:\n  paths: [badderp.yaml]\nnoise:\n  private_key_path: noise.key\n",
 	"records.json":     `[{"name": "a.example.com", "type": "A", "value": "100.64.0.1"}]`,
 	"badrecords.json":  "{",
 	"all.yaml":         validConfig + "policy:\n  path: policy.hujson\nderp:\n  paths: [derp.yaml]\nnoise:\n  private_key_path: noise.key\n",
@@ -118,7 +120,7 @@ var checkCases = []cliCase{
 		name:   "config: a syntax error",
 		args:   "check config syntax.yaml",
 		code:   1,
-		stderr: "Error: loading config file syntax.yaml: Fatal config error: cannot parse config file syntax.yaml\n  why: yaml: line 2: did not find expected node content\n\n",
+		stderr: "Error: loading config file syntax.yaml: Fatal config error: cannot parse config file syntax.yaml\n  why: yaml: line 3: did not find expected node content\n\n",
 	},
 	{
 		name:   "config: a file that does not exist",
@@ -156,7 +158,7 @@ var checkCases = []cliCase{
 		args:   "check config -",
 		stdin:  "server_url: [\n",
 		code:   1,
-		stderr: "Error: loading config file (stdin): Fatal config error: cannot parse config file (stdin)\n  why: yaml: line 1: did not find expected node content\n\n",
+		stderr: "Error: loading config file (stdin): Fatal config error: cannot parse config file (stdin)\n  why: yaml: line 2: did not find expected node content\n\n",
 	},
 	{
 		name:   "config: stdin with a HuJSON error",
@@ -272,12 +274,6 @@ var checkCases = []cliCase{
 		args:   "check config -o json",
 		code:   1,
 		stderr: "Error: --output does not apply to `check config`.\nRun `headscale check config --help`.\n",
-	},
-	{
-		name:   "config: the old name points here",
-		args:   "configtest",
-		code:   1,
-		stderr: "Error: unknown command \"configtest\". It is now \"check config\".\nRun `headscale check config --help`.\n",
 	},
 
 	// check policy
@@ -448,6 +444,24 @@ var checkCases = []cliCase{
 		stderr: "Error: check failed: 2 of 4 files\n",
 	},
 	{
+		// The only DERP source fails to parse, so serve stops with an
+		// empty DERP map: check all must fail where check config passes.
+		name: "all: a DERP map that does not parse",
+		args: "check all badderpcfg.yaml",
+		code: 1,
+		stdout: "ok    config                  badderpcfg.yaml\n" +
+			"FAIL  derp.paths              badderp.yaml\n" +
+			"      reading DERP map: decoding badderp.yaml: yaml: line 1: did not find expected node content\n" +
+			"skip  noise.private_key_path  {dir}/noise.key (missing; startup creates it)\n",
+		stderr: "Error: check failed: 1 of 2 files\n",
+	},
+	{
+		name:   "all: the old name points here",
+		args:   "configtest",
+		code:   1,
+		stderr: "Error: unknown command \"configtest\". It is now \"check all\".\nRun `headscale check all --help`.\n",
+	},
+	{
 		name:   "all: a config that fails is the one line",
 		args:   "check all bad.yaml",
 		code:   1,
@@ -524,7 +538,11 @@ func TestCheck(t *testing.T) { //nolint:paralleltest // it changes the working d
 func TestWarningOfManyLines(t *testing.T) {
 	t.Parallel()
 
-	require.Equal(t, "warning: one line", warning("one line"))
+	require.Equal(
+		t,
+		"warning: one line",
+		warning("one line"),
+	)
 	require.Equal(
 		t,
 		"warning: ####\n         # a #\n\n         ####",

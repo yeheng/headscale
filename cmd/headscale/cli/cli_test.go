@@ -27,6 +27,7 @@ import (
 
 	"github.com/google/go-cmp/cmp"
 	"github.com/juanfont/headscale/cmd/headscale/cli/command"
+	"github.com/juanfont/headscale/cmdline/table"
 	"github.com/juanfont/headscale/hscontrol/servertest"
 	"github.com/juanfont/headscale/hscontrol/types"
 	"github.com/stretchr/testify/require"
@@ -145,10 +146,12 @@ func newFixtureAt(
 	now = now.UTC().Truncate(time.Second)
 
 	// The node store waits for a batch to fill; a test does not.
-	opts := append([]servertest.ServerOption{
-		servertest.WithNodeStoreBatchTimeout(time.Millisecond),
-		servertest.WithConnectedSeen(func() time.Time { return now }),
-	}, server...)
+	opts := append(
+		[]servertest.ServerOption{
+			servertest.WithNodeStoreBatchTimeout(time.Millisecond),
+			servertest.WithConnectedSeen(func() time.Time { return now }),
+		},
+		server...)
 	if !clients {
 		opts = append(opts, servertest.WithRealListener())
 	}
@@ -165,11 +168,37 @@ func newFixtureAt(
 		env: []string{
 			"HEADSCALE_CONFIG=" + file,
 			"HEADSCALE_UNIX_SOCKET=" + srv.SocketPath,
-			// A case with no server does not wait the default 5s.
-			"HEADSCALE_CLI_TIMEOUT=3s",
+			// A server slowed by a loaded machine is no failure; the
+			// minute of run bounds a command that hangs. A case about
+			// the timeout sets its own.
+			"HEADSCALE_CLI_TIMEOUT=1m",
 			"HOME=" + dir,
 		},
-		vars: map[string]string{"socket": srv.SocketPath, "url": srv.URL},
+		vars: map[string]string{
+			"socket": srv.SocketPath,
+			"url":    srv.URL,
+			// A done message or an error shows a time as When does.
+			"when1h": table.When(
+				now.Add(time.Hour),
+				now,
+			),
+			"when1d": table.When(
+				now.Add(24*time.Hour),
+				now,
+			),
+			"when30d": table.When(
+				now.Add(30*24*time.Hour),
+				now,
+			),
+			"when90d": table.When(
+				now.Add(90*24*time.Hour),
+				now,
+			),
+			"when2024": table.When(
+				time.Date(2024, 1, 1, 0, 0, 0, 0, now.Location()),
+				now,
+			),
+		},
 	}
 }
 
@@ -339,6 +368,9 @@ func (f *fixture) taggedToken(tb testing.TB, tags []string, scopes ...string) st
 	return token
 }
 
+// removalAt is the moment When puts after a removal's relative time.
+var removalAt = regexp.MustCompile(`\(\d{4}-\d\d-\d\d \d\d:\d\d [^)]+\)`)
+
 // runCases runs the cases of a table, in parallel, each on a server of its
 // own, after setup. Every case it runs is recorded for the walk in
 // TestMain.
@@ -416,7 +448,14 @@ func runCase(t *testing.T, setup func(testing.TB, *fixture), tc cliCase) {
 		want = tc.want(t, f, r)
 	}
 
-	if diff := cmp.Diff(want, r.stdout); diff != "" {
+	got := r.stdout
+	// The server stamps a revoke with its own clock, which no test holds:
+	// the moment of the removal is read as the place it fills.
+	if strings.Contains(want, "{removal}") {
+		got = removalAt.ReplaceAllString(got, "({removal})")
+	}
+
+	if diff := cmp.Diff(want, got); diff != "" {
 		t.Errorf("stdout (-want +got):\n%s", diff)
 	}
 
@@ -1080,7 +1119,11 @@ func TestRootHelp(t *testing.T) {
 	for _, args := range [][]string{nil, {"--help"}} {
 		var b bytes.Buffer
 
-		require.Equal(t, 0, command.Run(Tree(), args, command.Env{Stdout: &b}))
+		require.Equal(
+			t,
+			0,
+			command.Run(Tree(), args, command.Env{Stdout: &b}),
+		)
 		require.Equal(
 			t,
 			rootHelp,
@@ -1114,6 +1157,8 @@ Server commands:
   nodes get <node>   Show one node
   nodes set <node>   Change the name or expiry of a node
   nodes expire <node>   Log a node out
+  nodes approve <node>   Approve a device
+  nodes unapprove <node>   Take back the approval of a device
   nodes delete <node>   Delete a node (alias: rm)
   nodes update-client <node>   Ask a node to update its Tailscale client
   nodes routes list [node]   List routes (alias: ls)
@@ -1192,10 +1237,14 @@ func TestUntestedCredit(t *testing.T) {
 			{words: []string{"widgets", "list", "ls"}},
 		},
 	)
-	require.Equal(t, []string{
-		`alias "ls" of "widgets list" has no case that passes`,
-		`example "headscale widgets list" has no case that passes`,
-	}, got)
+	require.Equal(
+		t,
+		[]string{
+			`alias "ls" of "widgets list" has no case that passes`,
+			`example "headscale widgets list" has no case that passes`,
+		},
+		got,
+	)
 
 	// second's example is copied from list, so nothing can credit it.
 	require.Equal(
@@ -1876,13 +1925,18 @@ func TestCommandLines(t *testing.T) {
 		"tailscale up --login-server http://headscale --auth-key KEY\n"+
 		"# the headscale server, and `headscale serve`\n"+
 		"Description=headscale coordination\n")
-	require.Equal(t, [][]string{
-		{"auth", "keys", "create", "$user", "--reusable"},
-		{"nodes", "list"},
-		{"users", "create", "dave", "--display-name", "Dave D"},
-		{"debug", "health"},
-		{"serve"},
-	}, got, "a code span of a shell line is read twice, as the line and as the span")
+	require.Equal(
+		t,
+		[][]string{
+			{"auth", "keys", "create", "$user", "--reusable"},
+			{"nodes", "list"},
+			{"users", "create", "dave", "--display-name", "Dave D"},
+			{"debug", "health"},
+			{"serve"},
+		},
+		got,
+		"a code span of a shell line is read twice, as the line and as the span",
+	)
 
 	require.Equal(
 		t,

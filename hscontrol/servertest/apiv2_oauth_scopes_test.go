@@ -32,11 +32,8 @@ import (
 // write, the "all" super-scope, and policy tag ownership (owned-by delegation).
 //
 // The oauth_keys rows drive the real provider's tailscale_oauth_client resource,
-// which omits the "capabilities" body field, so the request schema must make it
-// optional (it is). Drift is not asserted on the auth-key rows: the provider
-// defaults preauthorized=true on create but the server reads tagged keys back as
-// false, so a converged plan is never empty. That is orthogonal to scope
-// enforcement, so a clean apply is the allow proof.
+// which omits "capabilities" and needs it to be optional. A successful apply
+// verifies scope enforcement. TestAPIv2DeviceApproval checks approval drift.
 //
 // tofu is required, not optional: it ships in the nix dev shell, so a missing
 // binary means a broken environment and the test fails rather than skipping.
@@ -297,7 +294,8 @@ resource "tailscale_tailnet_key" "k" {
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
-			secret, client, err := srv.State().CreateOAuthClient(tt.scopes, tt.tags, "scope-matrix", &creator)
+			secret, client, err := srv.State().
+				CreateOAuthClient(tt.scopes, tt.tags, "scope-matrix", &creator)
 			require.NoError(t, err)
 
 			tf := newTofuOAuth(t, version, srv.URL, client.ClientID, secret, tt.config)
@@ -308,7 +306,13 @@ resource "tailscale_tailnet_key" "k" {
 				return
 			}
 
-			tf.run("apply", "-auto-approve", "-no-color", "-input=false", "-parallelism=1")
+			tf.run(
+				"apply",
+				"-auto-approve",
+				"-no-color",
+				"-input=false",
+				"-parallelism=1",
+			)
 		})
 	}
 }
@@ -342,10 +346,16 @@ func setScopeMatrixPolicy(t *testing.T, srv *servertest.TestServer) {
 // baseURL/api/v2/oauth/token. The client id is embedded in the secret, so the
 // secret embeds the client id (the provider sends both; the server derives the
 // client from the secret alone).
-func newTofuOAuth(t *testing.T, version, baseURL, clientID, clientSecret, config string) *tofu {
+func newTofuOAuth(
+	t *testing.T,
+	version, baseURL, clientID, clientSecret, config string,
+) *tofu {
 	t.Helper()
 
-	return newTofuEnv(t, version, config,
+	return newTofuEnv(
+		t,
+		version,
+		config,
 		"TAILSCALE_BASE_URL="+baseURL,
 		"TAILSCALE_OAUTH_CLIENT_ID="+clientID,
 		"TAILSCALE_OAUTH_CLIENT_SECRET="+clientSecret,
@@ -358,7 +368,8 @@ func newTofuOAuth(t *testing.T, version, baseURL, clientID, clientSecret, config
 func (tf *tofu) runExpectError(t *testing.T, mustContain ...string) {
 	t.Helper()
 
-	out, err := tf.cmd("apply", "-auto-approve", "-no-color", "-input=false", "-parallelism=1").CombinedOutput()
+	out, err := tf.cmd("apply", "-auto-approve", "-no-color", "-input=false", "-parallelism=1").
+		CombinedOutput()
 	require.Errorf(t, err, "expected apply to fail, but it succeeded:\n%s", out)
 
 	combined := string(out)
@@ -384,7 +395,10 @@ func TestAPIv2OAuthTailscaleClientAuthKey(t *testing.T) {
 
 	newClient := func() (string, *types.OAuthClient) {
 		secret, client, err := srv.State().CreateOAuthClient(
-			[]string{"auth_keys"}, []string{"tag:ci"}, "tsnet-oauthkey", &owner.ID,
+			[]string{"auth_keys"},
+			[]string{"tag:ci"},
+			"tsnet-oauthkey",
+			&owner.ID,
 		)
 		require.NoError(t, err)
 
@@ -435,8 +449,7 @@ func TestAPIv2OAuthTailscaleClientAuthKey(t *testing.T) {
 			wantEphemeral: true,
 		},
 		{
-			// Headscale always authorizes pre-auth-key nodes; preauthorized=false
-			// does not hold the node for approval.
+			// An ordinary key admits immediately when review is disabled.
 			name:          "preauthorized_false",
 			authKey:       tsSecret + base + "&preauthorized=false",
 			tags:          []string{"tag:ci"},
@@ -609,7 +622,12 @@ func TestAPIv2OAuthClientDeleteCompat(t *testing.T) {
 			path = strings.ReplaceAll(path, label, id)
 		}
 
-		req, err := http.NewRequestWithContext(t.Context(), a.Method, r.srv.URL+"/api/v2"+path, bytes.NewReader(body))
+		req, err := http.NewRequestWithContext(
+			t.Context(),
+			a.Method,
+			r.srv.URL+"/api/v2"+path,
+			bytes.NewReader(body),
+		)
 		require.NoError(t, err)
 
 		for k, v := range header {
@@ -635,10 +653,17 @@ func TestAPIv2OAuthClientDeleteCompat(t *testing.T) {
 	}
 
 	mint := func(a testcapture.Action) (int, []byte) {
-		form := url.Values{"grant_type": {"client_credentials"}, "client_secret": {secrets[a.Client]}}
+		form := url.Values{
+			"grant_type":    {"client_credentials"},
+			"client_secret": {secrets[a.Client]},
+		}
 
-		req, err := http.NewRequestWithContext(t.Context(), http.MethodPost,
-			r.srv.URL+"/api/v2/oauth/token", strings.NewReader(form.Encode()))
+		req, err := http.NewRequestWithContext(
+			t.Context(),
+			http.MethodPost,
+			r.srv.URL+"/api/v2/oauth/token",
+			strings.NewReader(form.Encode()),
+		)
 		require.NoError(t, err)
 		req.Header.Set("Content-Type", "application/x-www-form-urlencoded")
 
@@ -692,7 +717,10 @@ func TestAPIv2OAuthClientDeleteCompat(t *testing.T) {
 			}
 
 		case "join":
-			refused := r.apply(t, testcapture.Step{Name: step.Name, Actions: []testcapture.Action{a}})
+			refused := r.apply(
+				t,
+				testcapture.Step{Name: step.Name, Actions: []testcapture.Action{a}},
+			)
 			require.Empty(t, refused, "%s: %s joins with %s", step.Name, a.Node, a.Key)
 
 			cl := r.clients[a.Node]
@@ -703,7 +731,13 @@ func TestAPIv2OAuthClientDeleteCompat(t *testing.T) {
 			requireNetmapHolds(t, func(c require.TestingT) {
 				nm := cl.Netmap()
 				require.NotNil(c, nm)
-				require.Equal(c, want, nm.SelfNode.Tags().AsSlice(), "%s: self tags", a.Node)
+				require.Equal(
+					c,
+					want,
+					nm.SelfNode.Tags().AsSlice(),
+					"%s: self tags",
+					a.Node,
+				)
 			})
 
 			return
@@ -712,7 +746,17 @@ func TestAPIv2OAuthClientDeleteCompat(t *testing.T) {
 			t.Fatalf("%s: no replay for %q", step.Name, a.Kind)
 		}
 
-		require.Equalf(t, a.Status, status, "%s/%d: %s %s: %s", step.Name, i, a.Method, a.Path, body)
+		require.Equalf(
+			t,
+			a.Status,
+			status,
+			"%s/%d: %s %s: %s",
+			step.Name,
+			i,
+			a.Method,
+			a.Path,
+			body,
+		)
 	}
 
 	// The parent client is one of the admin's setup clients.
@@ -755,7 +799,14 @@ func TestAPIv2OAuthClientDeleteCompat(t *testing.T) {
 			}
 
 			requireNetmapHolds(t, func(c require.TestingT) {
-				require.ElementsMatch(c, want, r.clients[alias].PeerNames(), "%s: %s's peers", step.Name, alias)
+				require.ElementsMatch(
+					c,
+					want,
+					r.clients[alias].PeerNames(),
+					"%s: %s's peers",
+					step.Name,
+					alias,
+				)
 			})
 		}
 	}

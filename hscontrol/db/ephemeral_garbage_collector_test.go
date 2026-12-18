@@ -84,8 +84,12 @@ func TestEphemeralGarbageCollectorGoRoutineLeak(t *testing.T) {
 	assert.EventuallyWithT(t, func(c *assert.CollectT) {
 		finalGoroutines := runtime.NumGoroutine()
 		// NB: We have to allow for a small number of extra goroutines because of test itself
-		assert.LessOrEqual(c, finalGoroutines, initialGoroutines+5,
-			"There are significantly more goroutines after GC usage, which suggests a leak")
+		assert.LessOrEqual(
+			c,
+			finalGoroutines,
+			initialGoroutines+5,
+			"There are significantly more goroutines after GC usage, which suggests a leak",
+		)
 	}, time.Second, 10*time.Millisecond, "goroutines should clean up after GC close")
 
 	t.Logf("Final number of goroutines: %d", runtime.NumGoroutine())
@@ -116,8 +120,12 @@ func TestEphemeralGarbageCollectorCancelReapsGoroutine(t *testing.T) {
 	}
 
 	assert.EventuallyWithT(t, func(c *assert.CollectT) {
-		assert.LessOrEqual(c, runtime.NumGoroutine(), baseline+10,
-			"per-node goroutines leaked on Cancel/reschedule")
+		assert.LessOrEqual(
+			c,
+			runtime.NumGoroutine(),
+			baseline+10,
+			"per-node goroutines leaked on Cancel/reschedule",
+		)
 	}, 2*time.Second, 20*time.Millisecond, "watcher goroutines should be reaped")
 }
 
@@ -338,7 +346,11 @@ func TestEphemeralGarbageCollectorCloseBeforeTimerFires(t *testing.T) {
 
 	// Verify that no deletion occurred
 	deleteMutex.Lock()
-	assert.Empty(t, deletedIDs, "No node should be deleted when GC is closed before timer fires")
+	assert.Empty(
+		t,
+		deletedIDs,
+		"No node should be deleted when GC is closed before timer fires",
+	)
 	deleteMutex.Unlock()
 }
 
@@ -403,14 +415,23 @@ func TestEphemeralGarbageCollectorScheduleAfterClose(t *testing.T) {
 	nodesDeleted := len(deletedIDs)
 
 	deleteMutex.Unlock()
-	assert.Equal(t, 0, nodesDeleted, "No nodes should be deleted when Schedule is called after Close")
+	assert.Equal(
+		t,
+		0,
+		nodesDeleted,
+		"No nodes should be deleted when Schedule is called after Close",
+	)
 
 	// Check for goroutine leaks after GC is fully closed
 	assert.EventuallyWithT(t, func(c *assert.CollectT) {
 		finalGoroutines := runtime.NumGoroutine()
 		// Allow for small fluctuations in goroutine count for testing routines etc
-		assert.LessOrEqual(c, finalGoroutines, initialGoroutines+2,
-			"There should be no significant goroutine leaks when Schedule is called after Close")
+		assert.LessOrEqual(
+			c,
+			finalGoroutines,
+			initialGoroutines+2,
+			"There should be no significant goroutine leaks when Schedule is called after Close",
+		)
 	}, time.Second, 10*time.Millisecond, "goroutines should clean up after GC close")
 
 	t.Logf("Final number of goroutines: %d", runtime.NumGoroutine())
@@ -472,8 +493,10 @@ func TestEphemeralGarbageCollectorConcurrentScheduleAndClose(t *testing.T) {
 				case <-stopScheduling:
 					return
 				default:
-					nodeID := types.NodeID(baseNodeID + j + 1) //nolint:gosec // safe conversion in test
-					gc.Schedule(nodeID, 1*time.Hour)           // Long expiry to ensure it doesn't trigger during test
+					//nolint:gosec // safe conversion in test
+					nodeID := types.NodeID(baseNodeID + j + 1)
+					// Long expiry to ensure it doesn't trigger during test
+					gc.Schedule(nodeID, 1*time.Hour)
 					scheduledCount.Add(1)
 
 					// Yield to other goroutines to introduce variability
@@ -506,8 +529,12 @@ func TestEphemeralGarbageCollectorConcurrentScheduleAndClose(t *testing.T) {
 	assert.EventuallyWithT(t, func(c *assert.CollectT) {
 		finalGoroutines := runtime.NumGoroutine()
 		// Allow for a reasonable small variable routine count due to testing
-		assert.LessOrEqual(c, finalGoroutines, initialGoroutines+5,
-			"There should be no significant goroutine leaks during concurrent Schedule and Close operations")
+		assert.LessOrEqual(
+			c,
+			finalGoroutines,
+			initialGoroutines+5,
+			"There should be no significant goroutine leaks during concurrent Schedule and Close operations",
+		)
 	}, time.Second, 10*time.Millisecond, "goroutines should clean up")
 
 	t.Logf("Final number of goroutines: %d", runtime.NumGoroutine())

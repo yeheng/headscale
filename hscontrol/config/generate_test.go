@@ -14,7 +14,7 @@ import (
 	"github.com/juanfont/headscale/hscontrol/types"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
-	"go.yaml.in/yaml/v3"
+	"go.yaml.in/yaml/v4"
 )
 
 // loadGenerated loads out as a config.yaml without environment.
@@ -150,7 +150,7 @@ func TestGenerateExample(t *testing.T) {
 			require.Contains(t, text, "\n  base_domain: tailnet.internal\n")
 			assert.NotContains(t, commentAbove(text, `  base_domain: tailnet.internal`), "Required when")
 			assert.Contains(t, commentAbove(text, `  batcher_workers: 0`), "Default: three quarters of the CPU cores, at least one.")
-			assert.Equal(t, len(wantTop), strings.Count(text, "\n\n"), "one blank line before each top-level key")
+			assert.Equal(t, len(types.ConfigTree(&d)), strings.Count(text, "\n\n"), "one blank line before each key")
 		})
 	}
 }
@@ -213,7 +213,7 @@ func TestKeyComment(t *testing.T) {
 // TestGenerateExampleValues: values YAML would read as another type, or
 // as syntax, load back as written.
 func TestGenerateExampleValues(t *testing.T) {
-	for _, s := range []string{"yes", "null", "~", "0x1F", "a: b", "# x", "*x", `""`, ""} {
+	for _, s := range []string{"yes", "null", "~", "0x1F", "a: b", "# x", "*x", "first\n\n# literal\nlast", `""`, "", "\tx\n"} {
 		t.Run(s, func(t *testing.T) {
 			cfg := Default()
 			cfg.ServerURL = s
@@ -235,7 +235,7 @@ func TestGenerateExampleValues(t *testing.T) {
 	t.Run("typed", func(t *testing.T) {
 		cfg := Default()
 		cfg.UnixSocketPermission = 0o770
-		cfg.TLS.ACME.HTTPListen = ":http"
+		cfg.TLS.ACME.HTTPListenAddr = ":http"
 		cfg.DNSConfig.Nameservers.Split = map[string][]string{
 			"corp.example.com": {"192.0.2.53"},
 			"a.example.net":    {"198.51.100.53", "2001:db8::53"},
@@ -348,6 +348,17 @@ func TestGenerateExampleSubtree(t *testing.T) {
 	}
 }
 
+func TestGenerateExampleNestedBlocks(t *testing.T) {
+	cfg := Default()
+	out, err := exampleYAML(&cfg, ExampleOptions{Docs: true}, "derp.server")
+	require.NoError(t, err)
+
+	text := string(out)
+	assert.Contains(t, text, "derp:\n\n  # ")
+	assert.Contains(t, text, "  server:\n\n    # ")
+	assert.Contains(t, text, "    enabled: false\n\n    # ")
+}
+
 // TestGenerateExampleMinimal: the minimal example holds only the keys every
 // server must set, under their sections; it and the full example, with
 // server_url set, load without warnings and validate.
@@ -362,7 +373,11 @@ func TestGenerateExampleMinimal(t *testing.T) {
 		wantText   string
 		wantKeys   []string // top-level keys and leaves, when set
 	}{
-		{name: "minimal", opts: ExampleOptions{Minimal: true}, wantExact: "server_url: \"\"\n"},
+		{
+			name:      "minimal",
+			opts:      ExampleOptions{Minimal: true},
+			wantExact: "server_url: \"\"\n",
+		},
 		{
 			name:       "minimal docs",
 			opts:       ExampleOptions{Docs: true, Minimal: true},
@@ -370,7 +385,11 @@ func TestGenerateExampleMinimal(t *testing.T) {
 			wantText:   "Required. Example: https://headscale.example.com",
 			wantKeys:   []string{"server_url"},
 		},
-		{name: "full docs", opts: ExampleOptions{Docs: true}, wantPrefix: exampleHeader + "\n"},
+		{
+			name:       "full docs",
+			opts:       ExampleOptions{Docs: true},
+			wantPrefix: exampleHeader + "\n",
+		},
 	}
 
 	for _, tt := range tests {

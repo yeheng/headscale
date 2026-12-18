@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"net/http"
 	"net/url"
+	"slices"
 	"strings"
 	"sync"
 	"testing"
@@ -41,32 +42,36 @@ func TestListTags(t *testing.T) {
 	}
 
 	all := list(t, "")
-	require.Equal(t, []Tag{
-		{
-			Tag:       "tag:build",
-			InPolicy:  true,
-			NodeCount: 1,
-			Nodes:     []NodeReference{ref(nodes[0])},
+	require.Equal(
+		t,
+		[]Tag{
+			{
+				Tag:       "tag:build",
+				InPolicy:  true,
+				NodeCount: 1,
+				Nodes:     []NodeReference{ref(nodes[0])},
+			},
+			{
+				Tag:       "tag:ci",
+				InPolicy:  true,
+				NodeCount: 2,
+				Nodes:     []NodeReference{ref(nodes[0]), ref(nodes[1])},
+			},
+			{
+				Tag:       "tag:unused",
+				InPolicy:  true,
+				NodeCount: 0,
+				Nodes:     []NodeReference{},
+			},
+			{
+				Tag:       "tag:web",
+				InPolicy:  true,
+				NodeCount: 0,
+				Nodes:     []NodeReference{},
+			},
 		},
-		{
-			Tag:       "tag:ci",
-			InPolicy:  true,
-			NodeCount: 2,
-			Nodes:     []NodeReference{ref(nodes[0]), ref(nodes[1])},
-		},
-		{
-			Tag:       "tag:unused",
-			InPolicy:  true,
-			NodeCount: 0,
-			Nodes:     []NodeReference{},
-		},
-		{
-			Tag:       "tag:web",
-			InPolicy:  true,
-			NodeCount: 0,
-			Nodes:     []NodeReference{},
-		},
-	}, all.Tags)
+		all.Tags,
+	)
 
 	only := list(t, "node="+nodes[1].StringID())
 	require.Equal(t, []Tag{all.Tags[1]}, only.Tags, "the counts still cover every node")
@@ -244,6 +249,69 @@ func TestListTagsWalksALongTag(t *testing.T) {
 			}
 
 			require.Equal(t, []string{"tag:a", name, "tag:z"}, seen)
+		})
+	}
+}
+
+// TestListTagsResumesAfterADeletedTag: a walk resumes after the tag its
+// page ended on although that tag is gone, also when other tags share a long
+// start with it; every tag there for the whole walk comes once, in order.
+func TestListTagsResumesAfterADeletedTag(t *testing.T) {
+	long := "tag:" + strings.Repeat("a", 60)
+
+	for _, gone := range []string{"tag:m", long + "m", long} {
+		t.Run(fmt.Sprintf("%d bytes", len(gone)), func(t *testing.T) {
+			b, api, auth := usersAPI(t)
+
+			kept := []string{"tag:b", long + "a", long + "z", "tag:z"}
+			policy := func(tags ...string) {
+				owners := map[string][]string{}
+				for _, tag := range tags {
+					owners[tag] = []string{}
+				}
+
+				pol, err := json.Marshal(map[string]any{"tagOwners": owners})
+				require.NoError(t, err)
+
+				_, _, err = b.State.UpdatePolicy(pol)
+				require.NoError(t, err)
+			}
+
+			policy(append([]string{gone}, kept...)...)
+
+			var (
+				seen []string
+				tok  string
+			)
+
+			for {
+				q := Prefix + "/tags?pageSize=1"
+				if tok != "" {
+					q += "&pageToken=" + url.QueryEscape(tok)
+				}
+
+				rec := api.Get(q, auth)
+				require.Equal(t, http.StatusOK, rec.Code, rec.Body.String())
+
+				var l TagList
+				require.NoError(t, json.Unmarshal(rec.Body.Bytes(), &l))
+
+				for _, tag := range l.Tags {
+					seen = append(seen, tag.Tag)
+					if tag.Tag == gone {
+						policy(kept...)
+					}
+				}
+
+				tok = l.NextPageToken
+				if tok == "" {
+					break
+				}
+			}
+
+			want := append([]string{gone}, kept...)
+			slices.Sort(want)
+			require.Equal(t, want, seen)
 		})
 	}
 }

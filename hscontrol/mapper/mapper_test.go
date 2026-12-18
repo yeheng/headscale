@@ -51,16 +51,31 @@ func TestExitNodeFilteredSet(t *testing.T) {
 		baseDomain string
 		want       []string
 	}{
-		{name: "magicdns", magicDNS: true, baseDomain: "Tail.Example.com", want: []string{".tail.example.com"}},
-		{name: "no magicdns", magicDNS: false, baseDomain: "tail.example.com"},
-		{name: "no base domain", magicDNS: true},
+		{
+			name:       "magicdns",
+			magicDNS:   true,
+			baseDomain: "Tail.Example.com",
+			want:       []string{".tail.example.com"},
+		},
+		{
+			name:       "no magicdns",
+			magicDNS:   false,
+			baseDomain: "tail.example.com",
+		},
+		{
+			name:     "no base domain",
+			magicDNS: true,
+		},
 	}
 
 	for _, tt := range tests {
 		t.Run(tt.name, func(t *testing.T) {
 			got := generateDNSConfig(
 				&types.Config{
-					DNSConfig: types.DNSConfig{MagicDNS: tt.magicDNS, BaseDomain: tt.baseDomain},
+					DNSConfig: types.DNSConfig{
+						MagicDNS:   tt.magicDNS,
+						BaseDomain: tt.baseDomain,
+					},
 				},
 				(&types.Node{}).View(),
 				nil,
@@ -110,7 +125,10 @@ func TestDNSConfigMapResponse(t *testing.T) {
 
 			got := generateDNSConfig(
 				&types.Config{
-					DNSConfig: types.DNSConfig{MagicDNS: tt.magicDNS, BaseDomain: "foobar.headscale.net"},
+					DNSConfig: types.DNSConfig{
+						MagicDNS:   tt.magicDNS,
+						BaseDomain: "foobar.headscale.net",
+					},
 				},
 				nodeInShared1.View(),
 				nil,
@@ -128,7 +146,10 @@ func TestNextDNSCapMapRendering(t *testing.T) {
 
 	mkConfig := func(addrs ...string) *types.Config {
 		return &types.Config{
-			DNSConfig: types.DNSConfig{OverrideLocalDNS: true, Nameservers: types.Nameservers{Global: addrs}},
+			DNSConfig: types.DNSConfig{
+				OverrideLocalDNS: true,
+				Nameservers:      types.Nameservers{Global: addrs},
+			},
 		}
 	}
 
@@ -255,13 +276,20 @@ func TestNextDNSResolverCompat(t *testing.T) {
 			t.Parallel()
 
 			c, err := testcapture.Read(filepath.Join(
-				"..", "policy", "v2", "testdata", "nodeattrs_results", id+".hujson",
+				"..",
+				"policy",
+				"v2",
+				"testdata",
+				"nodeattrs_results",
+				id+".hujson",
 			))
 			require.NoError(t, err)
 
 			cfg := &types.Config{DNSConfig: types.DNSConfig{
 				OverrideLocalDNS: true,
-				Nameservers:      types.Nameservers{Global: c.Input.Tailnet.DNS.Nameservers},
+				Nameservers: types.Nameservers{
+					Global: c.Input.Tailnet.DNS.Nameservers,
+				},
 			}}
 
 			// Mismatches by check, one entry per node.
@@ -289,8 +317,16 @@ func TestNextDNSResolverCompat(t *testing.T) {
 				got := generateDNSConfig(cfg, node.View(), capMap)
 				want := c.Captures[name].Netmap.DNS.Resolvers
 
-				wantAddr, wantQuery, wantID := splitDoHAddrs(t, want, self.StableID())
-				gotAddr, gotQuery, gotID := splitDoHAddrs(t, got.Resolvers, node.ID.StableID())
+				wantAddr, wantQuery, wantID := splitDoHAddrs(
+					t,
+					want,
+					self.StableID(),
+				)
+				gotAddr, gotQuery, gotID := splitDoHAddrs(
+					t,
+					got.Resolvers,
+					node.ID.StableID(),
+				)
 
 				for check, diff := range map[string]string{
 					"path":      cmp.Diff(wantAddr, gotAddr),
@@ -298,7 +334,10 @@ func TestNextDNSResolverCompat(t *testing.T) {
 					"device_id": cmp.Diff(wantID, gotID),
 				} {
 					if diff != "" {
-						diffs[check] = append(diffs[check], name+" (-tailscale +headscale):\n"+diff)
+						diffs[check] = append(
+							diffs[check],
+							name+" (-tailscale +headscale):\n"+diff,
+						)
 					}
 				}
 			}
@@ -310,7 +349,11 @@ func TestNextDNSResolverCompat(t *testing.T) {
 
 					switch {
 					case listed && len(diffs[check]) == 0:
-						t.Errorf("matches SaaS; delete the skip entry %q (%s)", key, reason)
+						t.Errorf(
+							"matches SaaS; delete the skip entry %q (%s)",
+							key,
+							reason,
+						)
 					case listed:
 						t.Skip(reason)
 					case len(diffs[check]) > 0:
@@ -350,7 +393,16 @@ func splitDoHAddrs(
 
 		u.RawQuery = ""
 
-		addrs, queries, ids = append(addrs, u.String()), append(queries, q), append(ids, id)
+		addrs, queries, ids = append(
+			addrs,
+			u.String(),
+		), append(
+			queries,
+			q,
+		), append(
+			ids,
+			id,
+		)
 	}
 
 	return addrs, queries, ids
@@ -372,12 +424,18 @@ func TestBuildFromChangeFiltersPeerPatchesByVisibility(t *testing.T) {
 			Type:   types.DatabaseSqlite,
 			Sqlite: types.SqliteConfig{Path: tmp + "/h.db", WriteAheadLog: true},
 		},
-		Prefixes:  types.PrefixesConfig{V4: &p4, V6: &p6, Allocation: types.IPAllocationStrategySequential},
+		Prefixes: types.PrefixesConfig{
+			V4:         &p4,
+			V6:         &p6,
+			Allocation: types.IPAllocationStrategySequential,
+		},
 		DNSConfig: types.DNSConfig{BaseDomain: "headscale.test"},
 		Policy:    types.PolicyConfig{Mode: types.PolicyModeDB},
 		DERP: types.DERPConfig{
 			DERPMap: &tailcfg.DERPMap{
-				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{999: {RegionID: 999}},
+				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+					999: {RegionID: 999},
+				},
 			},
 		},
 		Tuning: types.Tuning{
@@ -417,8 +475,12 @@ func TestBuildFromChangeFiltersPeerPatchesByVisibility(t *testing.T) {
 	require.NotNil(t, resp)
 
 	for _, p := range resp.PeersChangedPatch {
-		assert.NotEqual(t, n2.ID.NodeID(), p.NodeID,
-			"n1 must not receive an online patch for n2, which its policy forbids accessing")
+		assert.NotEqual(
+			t,
+			n2.ID.NodeID(),
+			p.NodeID,
+			"n1 must not receive an online patch for n2, which its policy forbids accessing",
+		)
 	}
 
 	// Control: n1b (same user) coming online IS visible to n1.
@@ -435,8 +497,11 @@ func TestBuildFromChangeFiltersPeerPatchesByVisibility(t *testing.T) {
 		}
 	}
 
-	assert.True(t, gotVisible,
-		"n1 must receive the online patch for visible same-user peer n1b")
+	assert.True(
+		t,
+		gotVisible,
+		"n1 must receive the online patch for visible same-user peer n1b",
+	)
 }
 
 // TestBuildFromChangeFiltersUserProfilesByVisibility proves the incremental
@@ -456,12 +521,18 @@ func TestBuildFromChangeFiltersUserProfilesByVisibility(t *testing.T) {
 			Type:   types.DatabaseSqlite,
 			Sqlite: types.SqliteConfig{Path: tmp + "/h.db", WriteAheadLog: true},
 		},
-		Prefixes:  types.PrefixesConfig{V4: &p4, V6: &p6, Allocation: types.IPAllocationStrategySequential},
+		Prefixes: types.PrefixesConfig{
+			V4:         &p4,
+			V6:         &p6,
+			Allocation: types.IPAllocationStrategySequential,
+		},
 		DNSConfig: types.DNSConfig{BaseDomain: "headscale.test"},
 		Policy:    types.PolicyConfig{Mode: types.PolicyModeDB},
 		DERP: types.DERPConfig{
 			DERPMap: &tailcfg.DERPMap{
-				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{999: {RegionID: 999}},
+				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+					999: {RegionID: 999},
+				},
 			},
 		},
 		Tuning: types.Tuning{
@@ -501,8 +572,12 @@ func TestBuildFromChangeFiltersUserProfilesByVisibility(t *testing.T) {
 	require.NotNil(t, resp)
 
 	for _, up := range resp.UserProfiles {
-		assert.NotEqual(t, user2.TailscaleUserProfile().ID, up.ID,
-			"n1 must not receive user2's profile; n2 is not ACL-visible to n1")
+		assert.NotEqual(
+			t,
+			user2.TailscaleUserProfile().ID,
+			up.ID,
+			"n1 must not receive user2's profile; n2 is not ACL-visible to n1",
+		)
 	}
 
 	// What else the change carries still reaches n1, without n2 or user2's
@@ -515,8 +590,12 @@ func TestBuildFromChangeFiltersUserProfilesByVisibility(t *testing.T) {
 	assert.Empty(t, resp.PeersChanged)
 
 	for _, up := range resp.UserProfiles {
-		assert.NotEqual(t, user2.TailscaleUserProfile().ID, up.ID,
-			"n1 must not receive user2's profile with the policy change")
+		assert.NotEqual(
+			t,
+			user2.TailscaleUserProfile().ID,
+			up.ID,
+			"n1 must not receive user2's profile with the policy change",
+		)
 	}
 }
 
@@ -539,12 +618,18 @@ func TestBuildFromChangeVisibilityMatchesFullMap(t *testing.T) {
 			Type:   types.DatabaseSqlite,
 			Sqlite: types.SqliteConfig{Path: tmp + "/h.db", WriteAheadLog: true},
 		},
-		Prefixes:  types.PrefixesConfig{V4: &p4, V6: &p6, Allocation: types.IPAllocationStrategySequential},
+		Prefixes: types.PrefixesConfig{
+			V4:         &p4,
+			V6:         &p6,
+			Allocation: types.IPAllocationStrategySequential,
+		},
 		DNSConfig: types.DNSConfig{BaseDomain: "headscale.test"},
 		Policy:    types.PolicyConfig{Mode: types.PolicyModeDB},
 		DERP: types.DERPConfig{
 			DERPMap: &tailcfg.DERPMap{
-				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{999: {RegionID: 999}},
+				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+					999: {RegionID: 999},
+				},
 			},
 		},
 		Tuning: types.Tuning{
@@ -658,7 +743,11 @@ func TestBuildFromChangeVisibilityMatchesFullMap(t *testing.T) {
 		policy   string
 		wantFull int
 	}{
-		{"allow_all", `{"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`, 2},
+		{
+			"allow_all",
+			`{"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`,
+			2,
+		},
 		{
 			"user_isolation",
 			`{"acls":[
@@ -667,7 +756,11 @@ func TestBuildFromChangeVisibilityMatchesFullMap(t *testing.T) {
 			]}`,
 			1,
 		},
-		{"deny_all", `{"acls":[]}`, 1},
+		{
+			"deny_all",
+			`{"acls":[]}`,
+			1,
+		},
 		{
 			"autogroup_self",
 			`{"acls":[{"action":"accept","src":["autogroup:member"],"dst":["autogroup:self:*"]}]}`,
@@ -681,21 +774,41 @@ func TestBuildFromChangeVisibilityMatchesFullMap(t *testing.T) {
 			require.NoError(t, err)
 
 			full := fullVisible(t)
-			require.Lenf(t, full, tt.wantFull,
-				"%s: unexpected full-map visible peer count", tt.name)
+			require.Lenf(
+				t,
+				full,
+				tt.wantFull,
+				"%s: unexpected full-map visible peer count",
+				tt.name,
+			)
 
 			for _, peer := range []*types.Node{n1b, n2} {
 				want := full[peer.ID.NodeID()]
-				assert.Equalf(t, want, patchReaches(t, peer.ID),
+				assert.Equalf(
+					t,
+					want,
+					patchReaches(t, peer.ID),
 					"%s: NodeOnline patch for %s must reach n1 iff full-map shows it",
-					tt.name, peer.Hostname)
-				assert.Equalf(t, want, changedReaches(t, peer.ID),
+					tt.name,
+					peer.Hostname,
+				)
+				assert.Equalf(
+					t,
+					want,
+					changedReaches(t, peer.ID),
 					"%s: NodeAdded changed-peer for %s must reach n1 iff full-map shows it",
-					tt.name, peer.Hostname)
+					tt.name,
+					peer.Hostname,
+				)
 			}
 			// Cross-user profile (user2) must appear iff n2 is visible to n1.
-			assert.Equalf(t, full[n2.ID.NodeID()], profileReaches(t, n2, user2.TailscaleUserProfile().ID),
-				"%s: user2 profile must be sent iff n2 is visible to n1", tt.name)
+			assert.Equalf(
+				t,
+				full[n2.ID.NodeID()],
+				profileReaches(t, n2, user2.TailscaleUserProfile().ID),
+				"%s: user2 profile must be sent iff n2 is visible to n1",
+				tt.name,
+			)
 		})
 	}
 }
@@ -726,17 +839,24 @@ func TestFullMapResponseSurvivesPeerWithInvalidData(t *testing.T) {
 		column string
 		value  any
 	}{
-		{"empty given name", "given_name", ""},
 		{
-			"over-long fqdn", "given_name",
+			"empty given name",
+			"given_name",
+			"",
+		},
+		{
+			"over-long fqdn",
+			"given_name",
 			strings.Repeat("a", types.MaxHostnameLength+1),
 		},
 		{
-			"expiry after year 9999", "expiry",
+			"expiry after year 9999",
+			"expiry",
 			time.Date(9999, time.December, 31, 23, 59, 59, 0, west),
 		},
 		{
-			"expiry before year 0", "expiry",
+			"expiry before year 0",
+			"expiry",
 			time.Date(0, time.January, 1, 0, 0, 0, 0, east),
 		},
 	} {
@@ -749,12 +869,18 @@ func TestFullMapResponseSurvivesPeerWithInvalidData(t *testing.T) {
 					Type:   types.DatabaseSqlite,
 					Sqlite: types.SqliteConfig{Path: tmp + "/h.db", WriteAheadLog: true},
 				},
-				Prefixes:  types.PrefixesConfig{V4: &p4, V6: &p6, Allocation: types.IPAllocationStrategySequential},
+				Prefixes: types.PrefixesConfig{
+					V4:         &p4,
+					V6:         &p6,
+					Allocation: types.IPAllocationStrategySequential,
+				},
 				DNSConfig: types.DNSConfig{BaseDomain: "headscale.test"},
 				Policy:    types.PolicyConfig{Mode: types.PolicyModeDB},
 				DERP: types.DERPConfig{
 					DERPMap: &tailcfg.DERPMap{
-						Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{999: {RegionID: 999}},
+						Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+							999: {RegionID: 999},
+						},
 					},
 				},
 				Tuning: types.Tuning{
@@ -767,9 +893,10 @@ func TestFullMapResponseSurvivesPeerWithInvalidData(t *testing.T) {
 			require.NoError(t, err)
 
 			user := database.CreateUserForTest("u1")
-			n1 := database.CreateRegisteredNodeForTest(user, "n1")     // viewer, valid
-			bad := database.CreateRegisteredNodeForTest(user, "bad")   // peer, bad data
-			good := database.CreateRegisteredNodeForTest(user, "good") // peer, valid control
+			n1 := database.CreateRegisteredNodeForTest(user, "n1")   // viewer, valid
+			bad := database.CreateRegisteredNodeForTest(user, "bad") // peer, bad data
+			// peer, valid control
+			good := database.CreateRegisteredNodeForTest(user, "good")
 
 			// Simulate a legacy/corrupt row that v29 loads verbatim.
 			require.NoError(t, database.DB.
@@ -783,29 +910,40 @@ func TestFullMapResponseSurvivesPeerWithInvalidData(t *testing.T) {
 			t.Cleanup(func() { _ = s.Close() })
 
 			// Allow-all so n1 sees both peers; the bad one must still be dropped.
-			_, err = s.SetPolicy([]byte(`{"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`))
+			_, err = s.SetPolicy(
+				[]byte(`{"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`),
+			)
 			require.NoError(t, err)
 
 			m := &mapper{state: s, cfg: cfg}
 			capVer := tailcfg.CurrentCapabilityVersion
 
 			resp, err := m.fullMapResponse(n1.ID, capVer)
-			require.NoError(t, err,
-				"n1's map must build despite a peer with invalid data")
+			require.NoError(
+				t,
+				err,
+				"n1's map must build despite a peer with invalid data",
+			)
 			require.NotNil(t, resp)
 			require.NotNil(t, resp.Node, "n1 must receive its own self node")
 
 			_, err = json.Marshal(resp)
-			require.NoError(t, err,
-				"n1's map must encode despite a peer with invalid data")
+			require.NoError(
+				t,
+				err,
+				"n1's map must encode despite a peer with invalid data",
+			)
 
 			peers := map[tailcfg.NodeID]bool{}
 			for _, p := range resp.Peers {
 				peers[p.ID] = true
 			}
 
-			assert.False(t, peers[bad.ID.NodeID()],
-				"the peer with invalid data must be dropped")
+			assert.False(
+				t,
+				peers[bad.ID.NodeID()],
+				"the peer with invalid data must be dropped",
+			)
 			assert.True(t, peers[good.ID.NodeID()], "valid peers must remain in the map")
 		})
 	}
@@ -820,7 +958,12 @@ func TestFullMapResponseSurvivesPeerWithInvalidData(t *testing.T) {
 // the peer never answers.
 func TestPeerCarriesOwnCapabilityVersion(t *testing.T) {
 	c, err := testcapture.Read(filepath.Join(
-		"..", "policy", "v2", "testdata", "capver_results", "capver-mixed-clients.hujson",
+		"..",
+		"policy",
+		"v2",
+		"testdata",
+		"capver_results",
+		"capver-mixed-clients.hujson",
 	))
 	require.NoError(t, err)
 
@@ -850,12 +993,18 @@ func TestPeerCarriesOwnCapabilityVersion(t *testing.T) {
 			Type:   types.DatabaseSqlite,
 			Sqlite: types.SqliteConfig{Path: tmp + "/h.db", WriteAheadLog: true},
 		},
-		Prefixes:  types.PrefixesConfig{V4: &p4, V6: &p6, Allocation: types.IPAllocationStrategySequential},
+		Prefixes: types.PrefixesConfig{
+			V4:         &p4,
+			V6:         &p6,
+			Allocation: types.IPAllocationStrategySequential,
+		},
 		DNSConfig: types.DNSConfig{BaseDomain: "headscale.test"},
 		Policy:    types.PolicyConfig{Mode: types.PolicyModeDB},
 		DERP: types.DERPConfig{
 			DERPMap: &tailcfg.DERPMap{
-				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{999: {RegionID: 999}},
+				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+					999: {RegionID: 999},
+				},
 			},
 		},
 		Tuning: types.Tuning{
@@ -880,15 +1029,26 @@ func TestPeerCarriesOwnCapabilityVersion(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = s.Close() })
 
-	_, err = s.SetPolicy([]byte(`{"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`))
+	_, err = s.SetPolicy(
+		[]byte(`{"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`),
+	)
 	require.NoError(t, err)
 
 	for _, name := range []string{"old", "new"} {
 		n := nodes[name]
 
-		ch, err := s.UpdateNodeFromMapRequest(n.ID, tailcfg.MapRequest{Version: own[name], NodeKey: n.NodeKey})
+		ch, err := s.UpdateNodeFromMapRequest(
+			n.ID,
+			tailcfg.MapRequest{Version: own[name], NodeKey: n.NodeKey},
+		)
 		require.NoError(t, err)
-		assert.Equal(t, change.NodeAdded(n.ID), ch, "%s: a new capability version must reach peers", name)
+		assert.Equal(
+			t,
+			change.NodeAdded(n.ID),
+			ch,
+			"%s: a new capability version must reach peers",
+			name,
+		)
 	}
 
 	m := &mapper{state: s, cfg: cfg}
@@ -925,7 +1085,9 @@ func TestGenerateDNSConfigNilHostinfoNoPanic(t *testing.T) {
 
 	cfg := &types.Config{DNSConfig: types.DNSConfig{
 		OverrideLocalDNS: true,
-		Nameservers:      types.Nameservers{Global: []string{"https://dns.nextdns.io/abc"}},
+		Nameservers: types.Nameservers{
+			Global: []string{"https://dns.nextdns.io/abc"},
+		},
 	}}
 
 	require.NotPanics(t, func() {
@@ -967,7 +1129,12 @@ var policyShapes = []struct {
 // its peer map (controlclient updatePeersStateFromResponse) and keeps the self
 // node in a separate field, so a node present in its own peer list is rendered
 // twice by clients that concatenate peers with self.
-func assertSelfNotAPeer(t *testing.T, nodeID types.NodeID, resp *tailcfg.MapResponse, what string) {
+func assertSelfNotAPeer(
+	t *testing.T,
+	nodeID types.NodeID,
+	resp *tailcfg.MapResponse,
+	what string,
+) {
 	t.Helper()
 
 	if resp == nil {
@@ -977,19 +1144,47 @@ func assertSelfNotAPeer(t *testing.T, nodeID types.NodeID, resp *tailcfg.MapResp
 	self := nodeID.NodeID()
 
 	for _, p := range resp.Peers {
-		assert.NotEqualf(t, self, p.ID, "%s: node %d listed in its own Peers", what, nodeID)
+		assert.NotEqualf(
+			t,
+			self,
+			p.ID,
+			"%s: node %d listed in its own Peers",
+			what,
+			nodeID,
+		)
 	}
 
 	for _, p := range resp.PeersChanged {
-		assert.NotEqualf(t, self, p.ID, "%s: node %d listed in its own PeersChanged", what, nodeID)
+		assert.NotEqualf(
+			t,
+			self,
+			p.ID,
+			"%s: node %d listed in its own PeersChanged",
+			what,
+			nodeID,
+		)
 	}
 
 	for _, p := range resp.PeersChangedPatch {
-		assert.NotEqualf(t, self, p.NodeID, "%s: node %d patched in its own PeersChangedPatch", what, nodeID)
+		assert.NotEqualf(
+			t,
+			self,
+			p.NodeID,
+			"%s: node %d patched in its own PeersChangedPatch",
+			what,
+			nodeID,
+		)
 	}
 
 	for _, id := range resp.PeersRemoved {
-		assert.NotEqualf(t, self, id, "%s: node %d listed in its own PeersRemoved", what, nodeID)
+		assert.NotEqualf(
+			t,
+			self,
+			id,
+			"%s: node %d listed in its own PeersRemoved",
+			what,
+			nodeID,
+		)
 	}
 }
 
@@ -999,7 +1194,13 @@ func assertSelfNotAPeer(t *testing.T, nodeID types.NodeID, resp *tailcfg.MapResp
 func TestMapResponseNeverContainsSelfAsPeer(t *testing.T) {
 	for _, tt := range policyShapes {
 		t.Run(tt.name, func(t *testing.T) {
-			testData, cleanup := setupBatcherWithTestData(t, NewBatcherAndMapper, 2, 3, largeBufferSize)
+			testData, cleanup := setupBatcherWithTestData(
+				t,
+				NewBatcherAndMapper,
+				2,
+				3,
+				largeBufferSize,
+			)
 			defer cleanup()
 
 			_, err := testData.State.SetPolicy([]byte(tt.policy))
@@ -1050,7 +1251,13 @@ func TestNoSelfAsPeerDuringRealNodeChurn(t *testing.T) {
 
 	for _, tt := range policyShapes {
 		t.Run(tt.name, func(t *testing.T) {
-			testData, cleanup := setupBatcherWithTestData(t, NewBatcherAndMapper, 2, 3, largeBufferSize)
+			testData, cleanup := setupBatcherWithTestData(
+				t,
+				NewBatcherAndMapper,
+				2,
+				3,
+				largeBufferSize,
+			)
 			defer cleanup()
 
 			_, err := testData.State.SetPolicy([]byte(tt.policy))
@@ -1109,12 +1316,18 @@ func TestBackfillNodeIPsReachesBackfilledNode(t *testing.T) {
 			Type:   types.DatabaseSqlite,
 			Sqlite: types.SqliteConfig{Path: tmp + "/h.db", WriteAheadLog: true},
 		},
-		Prefixes:  types.PrefixesConfig{V4: &p4, V6: &p6, Allocation: types.IPAllocationStrategySequential},
+		Prefixes: types.PrefixesConfig{
+			V4:         &p4,
+			V6:         &p6,
+			Allocation: types.IPAllocationStrategySequential,
+		},
 		DNSConfig: types.DNSConfig{BaseDomain: "headscale.test"},
 		Policy:    types.PolicyConfig{Mode: types.PolicyModeDB},
 		DERP: types.DERPConfig{
 			DERPMap: &tailcfg.DERPMap{
-				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{999: {RegionID: 999}},
+				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+					999: {RegionID: 999},
+				},
 			},
 		},
 		Tuning: types.Tuning{
@@ -1129,10 +1342,22 @@ func TestBackfillNodeIPsReachesBackfilledNode(t *testing.T) {
 	user := database.CreateUserForTest("u1")
 	nodes := database.CreateRegisteredNodesForTest(user, 2, "bf")
 	target := nodes[0].ID
-	require.NoError(t, database.DB.Model(&types.Node{}).Where("id = ?", target).Update("ipv6", nil).Error)
+	require.NoError(
+		t,
+		database.DB.Model(&types.Node{}).
+			Where("id = ?", target).
+			Update("ipv6", nil).
+			Error,
+	)
 	// Backfill copies the stored Hostinfo, which a registered client always has.
-	require.NoError(t, database.DB.Model(&types.Node{}).Where("1 = 1").Update("host_info", "{}").Error)
-	require.NoError(t, database.Close())
+	require.NoError(
+		t,
+		database.DB.Model(&types.Node{}).Where("1 = 1").Update("host_info", "{}").Error,
+	)
+	require.NoError(
+		t,
+		database.Close(),
+	)
 
 	s, err := state.NewState(t.Context(), cfg)
 	require.NoError(t, err)
@@ -1182,12 +1407,18 @@ func TestFailedExpiryOfPrimaryAnnouncesBackup(t *testing.T) {
 			Type:   types.DatabaseSqlite,
 			Sqlite: types.SqliteConfig{Path: tmp + "/h.db", WriteAheadLog: true},
 		},
-		Prefixes:  types.PrefixesConfig{V4: &p4, V6: &p6, Allocation: types.IPAllocationStrategySequential},
+		Prefixes: types.PrefixesConfig{
+			V4:         &p4,
+			V6:         &p6,
+			Allocation: types.IPAllocationStrategySequential,
+		},
 		DNSConfig: types.DNSConfig{BaseDomain: "headscale.test"},
 		Policy:    types.PolicyConfig{Mode: types.PolicyModeDB},
 		DERP: types.DERPConfig{
 			DERPMap: &tailcfg.DERPMap{
-				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{999: {RegionID: 999}},
+				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+					999: {RegionID: 999},
+				},
 			},
 		},
 		Tuning: types.Tuning{
@@ -1234,8 +1465,12 @@ func TestFailedExpiryOfPrimaryAnnouncesBackup(t *testing.T) {
 	past := time.Now().Add(-time.Hour)
 	_, c, err := s.SetNodeExpiry(primary, &past)
 	require.ErrorIs(t, err, errInjectedExpiry)
-	require.Equal(t, []netip.Prefix{route}, s.GetNodePrimaryRoutes(backup),
-		"the NodeStore moved the route to the backup")
+	require.Equal(
+		t,
+		[]netip.Prefix{route},
+		s.GetNodePrimaryRoutes(backup),
+		"the NodeStore moved the route to the backup",
+	)
 
 	m := &mapper{state: s, cfg: cfg}
 	nc := newMockNodeConnection(client)
@@ -1255,7 +1490,13 @@ func TestFailedExpiryOfPrimaryAnnouncesBackup(t *testing.T) {
 		}
 	}
 
-	assert.Contains(t, backupRoutes, route, "the client must learn the backup is primary: %s", c.Type())
+	assert.Contains(
+		t,
+		backupRoutes,
+		route,
+		"the client must learn the backup is primary: %s",
+		c.Type(),
+	)
 }
 
 // TestGenerateMapResponseDebugOnlyOnFullMaps pins where [tailcfg.Debug] rides:
@@ -1272,11 +1513,17 @@ func TestGenerateMapResponseDebugOnlyOnFullMaps(t *testing.T) {
 			Type:   types.DatabaseSqlite,
 			Sqlite: types.SqliteConfig{Path: tmp + "/h.db", WriteAheadLog: true},
 		},
-		Prefixes: types.PrefixesConfig{V4: &p4, V6: &p6, Allocation: types.IPAllocationStrategySequential},
-		Policy:   types.PolicyConfig{Mode: types.PolicyModeDB},
+		Prefixes: types.PrefixesConfig{
+			V4:         &p4,
+			V6:         &p6,
+			Allocation: types.IPAllocationStrategySequential,
+		},
+		Policy: types.PolicyConfig{Mode: types.PolicyModeDB},
 		DERP: types.DERPConfig{
 			DERPMap: &tailcfg.DERPMap{
-				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{999: {RegionID: 999}},
+				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+					999: {RegionID: 999},
+				},
 			},
 		},
 		// Without these the DERP map and DNS config renders carry
@@ -1302,7 +1549,9 @@ func TestGenerateMapResponseDebugOnlyOnFullMaps(t *testing.T) {
 
 	s.SetDERPMap(cfg.DERP.DERPMap)
 
-	_, err = s.SetPolicy([]byte(`{"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`))
+	_, err = s.SetPolicy(
+		[]byte(`{"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`),
+	)
 	require.NoError(t, err)
 
 	m := &mapper{state: s, cfg: cfg}
@@ -1371,7 +1620,7 @@ func TestCertDomains(t *testing.T) {
 	}{
 		{
 			name:     "own acme-dns registration",
-			node:     &types.Node{GivenName: "laptop"},
+			node:     &types.Node{Approved: true, GivenName: "laptop"},
 			dns:      enabled,
 			provider: acmeDNS,
 			want:     []string{"laptop.ts.example.com"},
@@ -1380,43 +1629,52 @@ func TestCertDomains(t *testing.T) {
 			// Without a registration of its own, the node's challenge would
 			// be answered from a record another name's challenge shares.
 			name:     "no acme-dns registration of its own",
-			node:     &types.Node{GivenName: "desktop"},
+			node:     &types.Node{Approved: true, GivenName: "desktop"},
 			dns:      enabled,
 			provider: acmeDNS,
 		},
 		{
 			name: "user owned",
-			node: &types.Node{GivenName: "laptop", UserID: new(uint(1))},
+			node: &types.Node{Approved: true, GivenName: "laptop", UserID: new(uint(1))},
 			dns:  enabled,
 			want: []string{"laptop.ts.example.com"},
 		},
 		{
 			name: "tagged",
-			node: &types.Node{GivenName: "server", Tags: []string{"tag:server"}},
+			node: &types.Node{
+				Approved:  true,
+				GivenName: "server",
+				Tags:      []string{"tag:server"},
+			},
 			dns:  enabled,
 			want: []string{"server.ts.example.com"},
 		},
 		{
-			name: "disabled",
+			name: "waits for approval",
 			node: &types.Node{GivenName: "laptop"},
+			dns:  enabled,
+		},
+		{
+			name: "disabled",
+			node: &types.Node{Approved: true, GivenName: "laptop"},
 		},
 		{
 			// The operator gave this name, in another case, to a service; a
 			// node naming itself grafana must not get a certificate for it.
 			name: "extra record name",
-			node: &types.Node{GivenName: "grafana"},
+			node: &types.Node{Approved: true, GivenName: "grafana"},
 			dns:  enabled,
 		},
 		{
 			// A wildcard order for *.svc shares its challenge record with
 			// svc, so svc must not get one covering grafana.svc.
 			name: "extra record below name",
-			node: &types.Node{GivenName: "svc"},
+			node: &types.Node{Approved: true, GivenName: "svc"},
 			dns:  enabled,
 		},
 		{
 			name: "label suffix of extra record",
-			node: &types.Node{GivenName: "fana"},
+			node: &types.Node{Approved: true, GivenName: "fana"},
 			dns:  enabled,
 			want: []string{"fana.ts.example.com"},
 		},
@@ -1424,12 +1682,12 @@ func TestCertDomains(t *testing.T) {
 			// Renames are lowercased now; an older mixed-case name could
 			// share its challenge record with another node's name.
 			name: "mixed case name",
-			node: &types.Node{GivenName: "Laptop"},
+			node: &types.Node{Approved: true, GivenName: "Laptop"},
 			dns:  enabled,
 		},
 		{
 			name:       "challenge name too long",
-			node:       &types.Node{GivenName: strings.Repeat("a", 63)},
+			node:       &types.Node{Approved: true, GivenName: strings.Repeat("a", 63)},
 			dns:        enabled,
 			baseDomain: strings.Repeat("b.", 87) + "example.com",
 		},
@@ -1455,7 +1713,11 @@ func TestCertDomains(t *testing.T) {
 
 			got := generateDNSConfig(cfg, tt.node.View(), nil)
 			assert.Equal(t, tt.want, got.CertDomains)
-			assert.Nil(t, cfg.CloneTailcfgDNSConfig().CertDomains, "global DNS config must stay untouched")
+			assert.Nil(
+				t,
+				cfg.CloneTailcfgDNSConfig().CertDomains,
+				"global DNS config must stay untouched",
+			)
 		})
 	}
 }
@@ -1619,21 +1881,71 @@ func TestGenerateUserProfilesMatchesOriginal(t *testing.T) {
 		node  types.NodeView
 		peers []types.NodeView
 	}{
-		{name: "nil_peers", node: node},
-		{name: "empty_peers", node: node, peers: []types.NodeView{}},
-		{name: "unowned_requester", node: orphan, peers: []types.NodeView{peer}},
-		{name: "missing_requester_user", node: missingUser, peers: []types.NodeView{peer}},
-		{name: "invalid_peer_after_unowned_requester", node: orphan, peers: []types.NodeView{{}}},
-		{name: "invalid_owner_peers", node: node, peers: []types.NodeView{orphan, missingUser}},
-		{name: "same_owner", node: node, peers: []types.NodeView{node, node, node}},
-		{name: "last_peer_wins", node: node, peers: []types.NodeView{peer, node, duplicate}},
-		{name: "reverse_duplicate_order", node: node, peers: []types.NodeView{duplicate, peer, node}},
-		{name: "zero_id_and_no_user_id", node: zeroUser, peers: []types.NodeView{peer, node}},
-		{name: "tagged_requester", node: tagged},
-		{name: "tagged_requester_with_creator", node: taggedCreator},
-		{name: "tagged_peers", node: node, peers: []types.NodeView{tagged, taggedCreator}},
 		{
-			name: "mixed_unsorted_owners", node: node,
+			name: "nil_peers",
+			node: node,
+		},
+		{
+			name:  "empty_peers",
+			node:  node,
+			peers: []types.NodeView{},
+		},
+		{
+			name:  "unowned_requester",
+			node:  orphan,
+			peers: []types.NodeView{peer},
+		},
+		{
+			name:  "missing_requester_user",
+			node:  missingUser,
+			peers: []types.NodeView{peer},
+		},
+		{
+			name:  "invalid_peer_after_unowned_requester",
+			node:  orphan,
+			peers: []types.NodeView{{}},
+		},
+		{
+			name:  "invalid_owner_peers",
+			node:  node,
+			peers: []types.NodeView{orphan, missingUser},
+		},
+		{
+			name:  "same_owner",
+			node:  node,
+			peers: []types.NodeView{node, node, node},
+		},
+		{
+			name:  "last_peer_wins",
+			node:  node,
+			peers: []types.NodeView{peer, node, duplicate},
+		},
+		{
+			name:  "reverse_duplicate_order",
+			node:  node,
+			peers: []types.NodeView{duplicate, peer, node},
+		},
+		{
+			name:  "zero_id_and_no_user_id",
+			node:  zeroUser,
+			peers: []types.NodeView{peer, node},
+		},
+		{
+			name: "tagged_requester",
+			node: tagged,
+		},
+		{
+			name: "tagged_requester_with_creator",
+			node: taggedCreator,
+		},
+		{
+			name:  "tagged_peers",
+			node:  node,
+			peers: []types.NodeView{tagged, taggedCreator},
+		},
+		{
+			name:  "mixed_unsorted_owners",
+			node:  node,
 			peers: []types.NodeView{taggedCreator, peer, orphan, zeroUser, tagged, duplicate},
 		},
 	} {
@@ -1642,22 +1954,37 @@ func TestGenerateUserProfilesMatchesOriginal(t *testing.T) {
 		})
 	}
 
-	require.Equal(t, []tailcfg.UserProfile{
-		{
-			ID:            7,
-			LoginName:     last.Email,
-			DisplayName:   last.DisplayName,
-			ProfilePicURL: last.ProfilePicURL,
+	require.Equal(
+		t,
+		[]tailcfg.UserProfile{
+			{
+				ID:            7,
+				LoginName:     last.Email,
+				DisplayName:   last.DisplayName,
+				ProfilePicURL: last.ProfilePicURL,
+			},
+			{
+				ID:          100,
+				LoginName:   "100",
+				DisplayName: "100",
+			},
 		},
-		{ID: 100, LoginName: "100", DisplayName: "100"},
-	}, generateUserProfiles(node, views.SliceOf([]types.NodeView{peer, node, duplicate})))
-	require.Equal(t, []tailcfg.UserProfile{
-		{
-			ID:          types.TaggedDevicesUserID,
-			LoginName:   "tagged-devices",
-			DisplayName: "Tagged Devices",
+		generateUserProfiles(
+			node,
+			views.SliceOf([]types.NodeView{peer, node, duplicate}),
+		),
+	)
+	require.Equal(
+		t,
+		[]tailcfg.UserProfile{
+			{
+				ID:          types.TaggedDevicesUserID,
+				LoginName:   "tagged-devices",
+				DisplayName: "Tagged Devices",
+			},
 		},
-	}, generateUserProfiles(taggedCreator, views.SliceOf([]types.NodeView{tagged})))
+		generateUserProfiles(taggedCreator, views.SliceOf([]types.NodeView{tagged})),
+	)
 	require.Nil(t, generateUserProfiles(orphan, views.SliceOf([]types.NodeView{peer})))
 
 	for _, tt := range []struct {
@@ -1818,7 +2145,9 @@ func BenchmarkGenerateUserProfiles(b *testing.B) {
 }
 
 // Frozen from d00f135bf before selected capability snapshots; only names and cmp alias differ.
-func (b *MapResponseBuilder) buildTailPeersCapMapsReference(peers views.Slice[types.NodeView]) ([]*tailcfg.Node, error) {
+func (b *MapResponseBuilder) buildTailPeersCapMapsReference(
+	peers views.Slice[types.NodeView],
+) ([]*tailcfg.Node, error) {
 	node, ok := b.mapper.state.GetNodeByID(b.nodeID)
 	if !ok {
 		return nil, ErrNodeNotFoundMapper
@@ -1882,7 +2211,10 @@ func (b *MapResponseBuilder) buildTailPeersCapMapsReference(peers views.Slice[ty
 				return p.Addr().Is4() && slices.Contains(tn.Addresses, p)
 			}
 			tn.AllowedIPs = slices.DeleteFunc(tn.AllowedIPs, ownIPv4)
-			tn.Addresses = slices.DeleteFunc(tn.Addresses, func(p netip.Prefix) bool { return p.Addr().Is4() })
+			tn.Addresses = slices.DeleteFunc(
+				tn.Addresses,
+				func(p netip.Prefix) bool { return p.Addr().Is4() },
+			)
 		}
 
 		if peer.IsExpired() {
@@ -1904,7 +2236,9 @@ func (b *MapResponseBuilder) buildTailPeersCapMapsReference(peers views.Slice[ty
 	return tailPeers, nil
 }
 
-func (b *MapResponseBuilder) withPeersCapMapsReference(peers views.Slice[types.NodeView]) *MapResponseBuilder {
+func (b *MapResponseBuilder) withPeersCapMapsReference(
+	peers views.Slice[types.NodeView],
+) *MapResponseBuilder {
 	tailPeers, err := b.buildTailPeersCapMapsReference(peers)
 	if err != nil {
 		b.addError(err)
@@ -1939,17 +2273,28 @@ func (m *mapper) fullMapResponseCapMapsReference(
 }
 
 // A star policy gives the viewer all peers without retaining a dense N² peer map.
-func capMapsMapperFixture(tb testing.TB, n int, attrs string) (*mapper, []types.NodeView) {
+func capMapsMapperFixture(
+	tb testing.TB,
+	n int,
+	attrs string,
+) (*mapper, []types.NodeView) {
 	tb.Helper()
 
 	p4 := netip.MustParsePrefix("100.64.0.0/10")
 	p6 := netip.MustParsePrefix("fd7a:115c:a1e0::/48")
 	cfg := &types.Config{
 		Database: types.DatabaseConfig{
-			Type:   types.DatabaseSqlite,
-			Sqlite: types.SqliteConfig{Path: tb.TempDir() + "/caps.db", WriteAheadLog: true},
+			Type: types.DatabaseSqlite,
+			Sqlite: types.SqliteConfig{
+				Path:          tb.TempDir() + "/caps.db",
+				WriteAheadLog: true,
+			},
 		},
-		Prefixes:  types.PrefixesConfig{V4: &p4, V6: &p6, Allocation: types.IPAllocationStrategySequential},
+		Prefixes: types.PrefixesConfig{
+			V4:         &p4,
+			V6:         &p6,
+			Allocation: types.IPAllocationStrategySequential,
+		},
 		DNSConfig: types.DNSConfig{BaseDomain: "headscale.test"},
 		Policy:    types.PolicyConfig{Mode: types.PolicyModeDB},
 		Tuning: types.Tuning{
@@ -1962,7 +2307,11 @@ func capMapsMapperFixture(tb testing.TB, n int, attrs string) (*mapper, []types.
 
 	user := database.CreateUserForTest("capuser")
 	nodes := make(types.Nodes, n)
-	ip4, ip6 := netip.MustParseAddr("100.64.0.1"), netip.MustParseAddr("fd7a:115c:a1e0::1")
+	ip4, ip6 := netip.MustParseAddr(
+		"100.64.0.1",
+	), netip.MustParseAddr(
+		"fd7a:115c:a1e0::1",
+	)
 
 	for i := range nodes {
 		name := fmt.Sprintf("capnode%d", i+1)
@@ -1974,7 +2323,10 @@ func capMapsMapperFixture(tb testing.TB, n int, attrs string) (*mapper, []types.
 			Hostinfo: &tailcfg.Hostinfo{},
 		}
 		if i%8 == 1 {
-			routes := []netip.Prefix{netip.MustParsePrefix("0.0.0.0/0"), netip.MustParsePrefix("::/0")}
+			routes := []netip.Prefix{
+				netip.MustParsePrefix("0.0.0.0/0"),
+				netip.MustParsePrefix("::/0"),
+			}
 			nodes[i].ApprovedRoutes = routes
 			nodes[i].Hostinfo.RoutableIPs = routes
 		}
@@ -1992,9 +2344,14 @@ func capMapsMapperFixture(tb testing.TB, n int, attrs string) (*mapper, []types.
 	s, err := state.NewState(tb.Context(), cfg)
 	require.NoError(tb, err)
 	tb.Cleanup(func() { require.NoError(tb, s.Close()) })
-	s.SetDERPMap(&tailcfg.DERPMap{Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{}})
+	s.SetDERPMap(
+		&tailcfg.DERPMap{Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{}},
+	)
 	stored := s.ListNodes().AsSlice()
-	slices.SortFunc(stored, func(a, b types.NodeView) int { return stdcmp.Compare(a.ID(), b.ID()) })
+	slices.SortFunc(
+		stored,
+		func(a, b types.NodeView) int { return stdcmp.Compare(a.ID(), b.ID()) },
+	)
 	require.Len(tb, stored, n)
 
 	return &mapper{state: s, cfg: cfg}, stored
@@ -2034,11 +2391,21 @@ func TestBuildTailPeersCapMapsReference(t *testing.T) {
 					before, err := json.Marshal(m.state.NodeCapMaps())
 					require.NoError(t, err)
 
-					builder := m.NewMapResponseBuilder(nodes[0].ID()).WithCapabilityVersion(tailcfg.CurrentCapabilityVersion)
+					builder := m.NewMapResponseBuilder(nodes[0].ID()).
+						WithCapabilityVersion(tailcfg.CurrentCapabilityVersion)
 					want, wantErr := builder.buildTailPeersCapMapsReference(peers)
 					got, gotErr := builder.buildTailPeers(peers)
-					require.Equal(t, wantErr, gotErr)
-					require.Equal(t, want, got, "nil/empty, ordering, duplicates, routes and peer caps must match")
+					require.Equal(
+						t,
+						wantErr,
+						gotErr,
+					)
+					require.Equal(
+						t,
+						want,
+						got,
+						"nil/empty, ordering, duplicates, routes and peer caps must match",
+					)
 					require.NotNil(t, got)
 
 					for _, peer := range got {
@@ -2046,8 +2413,19 @@ func TestBuildTailPeersCapMapsReference(t *testing.T) {
 							require.Contains(t, peer.CapMap, nodecap.SuggestExitNode)
 
 							if attrs.name != "empty" {
-								require.Equal(t, []netip.Prefix{netip.PrefixFrom(nodes[1].IPv6().Get(), 128)}, peer.Addresses)
-								require.NotContains(t, peer.CapMap, nodecap.Cap("disable-ipv4"), "self caps must not leak into the peer view")
+								require.Equal(
+									t,
+									[]netip.Prefix{
+										netip.PrefixFrom(nodes[1].IPv6().Get(), 128),
+									},
+									peer.Addresses,
+								)
+								require.NotContains(
+									t,
+									peer.CapMap,
+									nodecap.Cap("disable-ipv4"),
+									"self caps must not leak into the peer view",
+								)
 							}
 						}
 
@@ -2059,11 +2437,21 @@ func TestBuildTailPeersCapMapsReference(t *testing.T) {
 
 					after, err := json.Marshal(m.state.NodeCapMaps())
 					require.NoError(t, err)
-					require.Equal(t, before, after, "rendering must not mutate manager-owned inner maps")
+					require.Equal(
+						t,
+						before,
+						after,
+						"rendering must not mutate manager-owned inner maps",
+					)
 
 					again, err := builder.buildTailPeers(peers)
 					require.NoError(t, err)
-					require.Equal(t, want, again, "output mutations must not affect later builds")
+					require.Equal(
+						t,
+						want,
+						again,
+						"output mutations must not affect later builds",
+					)
 				})
 			}
 
@@ -2084,9 +2472,15 @@ func TestBuildTailPeersCapMapsReference(t *testing.T) {
 					require.NoError(t, err)
 				}
 
-				want, err := m.fullMapResponseCapMapsReference(nodes[0].ID(), tailcfg.CurrentCapabilityVersion)
+				want, err := m.fullMapResponseCapMapsReference(
+					nodes[0].ID(),
+					tailcfg.CurrentCapabilityVersion,
+				)
 				require.NoError(t, err)
-				got, err := m.fullMapResponse(nodes[0].ID(), tailcfg.CurrentCapabilityVersion)
+				got, err := m.fullMapResponse(
+					nodes[0].ID(),
+					tailcfg.CurrentCapabilityVersion,
+				)
 				require.NoError(t, err)
 
 				want.ControlTime, got.ControlTime = nil, nil
@@ -2115,7 +2509,8 @@ func BenchmarkBuildTailPeersCapMaps(b *testing.B) {
 		} {
 			b.Run(fmt.Sprintf("N%d/%s", n, attrs.name), func(b *testing.B) {
 				m, nodes := capMapsMapperFixture(b, n, attrs.policy)
-				builder := m.NewMapResponseBuilder(nodes[0].ID()).WithCapabilityVersion(tailcfg.CurrentCapabilityVersion)
+				builder := m.NewMapResponseBuilder(nodes[0].ID()).
+					WithCapabilityVersion(tailcfg.CurrentCapabilityVersion)
 
 				allPeers := views.SliceOf(nodes[1:])
 				for _, k := range []int{0, 1, 8, allPeers.Len()} {
@@ -2126,7 +2521,9 @@ func BenchmarkBuildTailPeersCapMaps(b *testing.B) {
 						for b.Loop() {
 							var err error
 
-							capMapsBuilderBenchmarkSink, err = builder.buildTailPeersCapMapsReference(peers)
+							capMapsBuilderBenchmarkSink, err = builder.buildTailPeersCapMapsReference(
+								peers,
+							)
 							if err != nil {
 								b.Fatal(err)
 							}
@@ -2138,7 +2535,9 @@ func BenchmarkBuildTailPeersCapMaps(b *testing.B) {
 						for b.Loop() {
 							var err error
 
-							capMapsBuilderBenchmarkSink, err = builder.buildTailPeers(peers)
+							capMapsBuilderBenchmarkSink, err = builder.buildTailPeers(
+								peers,
+							)
 							if err != nil {
 								b.Fatal(err)
 							}
@@ -2152,7 +2551,10 @@ func BenchmarkBuildTailPeersCapMaps(b *testing.B) {
 					for b.Loop() {
 						var err error
 
-						capMapsResponseBenchmarkSink, err = m.fullMapResponseCapMapsReference(nodes[0].ID(), tailcfg.CurrentCapabilityVersion)
+						capMapsResponseBenchmarkSink, err = m.fullMapResponseCapMapsReference(
+							nodes[0].ID(),
+							tailcfg.CurrentCapabilityVersion,
+						)
 						if err != nil {
 							b.Fatal(err)
 						}
@@ -2164,7 +2566,10 @@ func BenchmarkBuildTailPeersCapMaps(b *testing.B) {
 					for b.Loop() {
 						var err error
 
-						capMapsResponseBenchmarkSink, err = m.fullMapResponse(nodes[0].ID(), tailcfg.CurrentCapabilityVersion)
+						capMapsResponseBenchmarkSink, err = m.fullMapResponse(
+							nodes[0].ID(),
+							tailcfg.CurrentCapabilityVersion,
+						)
 						if err != nil {
 							b.Fatal(err)
 						}
@@ -2191,12 +2596,18 @@ func TestBuildFromChangeRepeatedPeerMutationsReachMagicsock(t *testing.T) {
 			Type:   types.DatabaseSqlite,
 			Sqlite: types.SqliteConfig{Path: tmp + "/h.db", WriteAheadLog: true},
 		},
-		Prefixes:  types.PrefixesConfig{V4: &p4, V6: &p6, Allocation: types.IPAllocationStrategySequential},
+		Prefixes: types.PrefixesConfig{
+			V4:         &p4,
+			V6:         &p6,
+			Allocation: types.IPAllocationStrategySequential,
+		},
 		DNSConfig: types.DNSConfig{BaseDomain: "headscale.test"},
 		Policy:    types.PolicyConfig{Mode: types.PolicyModeDB},
 		DERP: types.DERPConfig{
 			DERPMap: &tailcfg.DERPMap{
-				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{999: {RegionID: 999}},
+				Regions: map[tailcfg.DERPRegionID]*tailcfg.DERPRegion{
+					999: {RegionID: 999},
+				},
 			},
 		},
 		Tuning: types.Tuning{
@@ -2222,7 +2633,9 @@ func TestBuildFromChangeRepeatedPeerMutationsReachMagicsock(t *testing.T) {
 	require.NoError(t, err)
 	t.Cleanup(func() { _ = s.Close() })
 
-	_, err = s.SetPolicy([]byte(`{"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`))
+	_, err = s.SetPolicy(
+		[]byte(`{"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`),
+	)
 	require.NoError(t, err)
 
 	m := &mapper{state: s, cfg: cfg}
@@ -2239,7 +2652,10 @@ func TestBuildFromChangeRepeatedPeerMutationsReachMagicsock(t *testing.T) {
 			muts, delta := netmap.MutationsFromMapResponse(resp, time.Now())
 			if !delta {
 				// A full netmap rebuild hands magicsock every peer whole.
-				i := slices.IndexFunc(resp.PeersChanged, func(n *tailcfg.Node) bool { return n.ID == peer.ID.NodeID() })
+				i := slices.IndexFunc(
+					resp.PeersChanged,
+					func(n *tailcfg.Node) bool { return n.ID == peer.ID.NodeID() },
+				)
 				require.GreaterOrEqual(t, i, 0, "peer neither patched nor resent")
 				assert.Equal(t, 999, resp.PeersChanged[i].HomeDERP)
 				assert.Equal(t, endpoints, resp.PeersChanged[i].Endpoints)
@@ -2252,8 +2668,14 @@ func TestBuildFromChangeRepeatedPeerMutationsReachMagicsock(t *testing.T) {
 			for _, mut := range muts {
 				switch mut.(type) {
 				case netmap.NodeMutationDERPHome, netmap.NodeMutationEndpoints:
-					assert.False(t, seen[mut.NodeIDBeingMutated()],
-						"%s drops %T for peer %d: magicsock sees only the first", ver, mut, mut.NodeIDBeingMutated())
+					assert.False(
+						t,
+						seen[mut.NodeIDBeingMutated()],
+						"%s drops %T for peer %d: magicsock sees only the first",
+						ver,
+						mut,
+						mut.NodeIDBeingMutated(),
+					)
 					seen[mut.NodeIDBeingMutated()] = true
 				}
 			}

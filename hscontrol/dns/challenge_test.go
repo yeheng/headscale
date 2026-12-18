@@ -38,9 +38,19 @@ func TestChallengesAppendNotReplace(t *testing.T) {
 		ctx := context.Background()
 
 		// A wildcard order sends two values for one name, one after the other.
-		require.NoError(t, c.Present(ctx, testOwner, testName, "value-1"))
-		require.NoError(t, c.Present(ctx, testOwner, "_acme-challenge.NODE.ts.example.com", "value-2"))
-		assert.ElementsMatch(t, []string{operatorValue, "value-1", "value-2"}, p.Values(testName))
+		require.NoError(
+			t,
+			c.Present(ctx, testOwner, testName, "value-1"),
+		)
+		require.NoError(
+			t,
+			c.Present(ctx, testOwner, "_acme-challenge.NODE.ts.example.com", "value-2"),
+		)
+		assert.ElementsMatch(
+			t,
+			[]string{operatorValue, "value-1", "value-2"},
+			p.Values(testName),
+		)
 
 		// A retry of the same order resends the same value.
 		require.NoError(t, c.Present(ctx, testOwner, testName, "value-1"))
@@ -67,7 +77,8 @@ func TestChallengesResendExtendsLifetime(t *testing.T) {
 		ctx := context.Background()
 
 		require.NoError(t, c.Present(ctx, testOwner, testName, "value"))
-		time.Sleep(challengeLifetime - time.Minute) //nolint:forbidigo // synctest fake clock
+		//nolint:forbidigo // synctest fake clock
+		time.Sleep(challengeLifetime - time.Minute)
 		require.NoError(t, c.Present(ctx, testOwner, testName, "value"))
 
 		c.expire(t.Context(), challengeKey{fqdn: testName, value: "value"})
@@ -88,7 +99,10 @@ func TestChallengesLimitPerNode(t *testing.T) {
 		ctx := context.Background()
 
 		for i := range maxChallengesPerNode {
-			require.NoError(t, c.Present(ctx, testOwner, testName, "value-"+string(rune('a'+i))))
+			require.NoError(
+				t,
+				c.Present(ctx, testOwner, testName, "value-"+string(rune('a'+i))),
+			)
 		}
 
 		err := c.Present(ctx, testOwner, testName, "one-too-many")
@@ -100,7 +114,10 @@ func TestChallengesLimitPerNode(t *testing.T) {
 		assert.Len(t, p.Calls(), maxChallengesPerNode)
 
 		// Other nodes have their own limit.
-		require.NoError(t, c.Present(ctx, testOwner+1, "_acme-challenge.other.ts.example.com", "value"))
+		require.NoError(
+			t,
+			c.Present(ctx, testOwner+1, "_acme-challenge.other.ts.example.com", "value"),
+		)
 
 		// A node that took the name over and resends a value there takes
 		// over its slot.
@@ -124,7 +141,12 @@ func TestChallengesHoldsNewValueForCACache(t *testing.T) {
 		assert.Equal(t, start, time.Now(), "first value is not held")
 
 		require.NoError(t, c.Present(ctx, testOwner, renamedName, "value-2"))
-		assert.Equal(t, start, time.Now(), "other names, such as after a rename, are not held")
+		assert.Equal(
+			t,
+			start,
+			time.Now(),
+			"other names, such as after a rename, are not held",
+		)
 
 		require.NoError(t, c.Present(ctx, testOwner, testName, "value-2"))
 		assert.Equal(t, start.Add(ChallengeTTL+caLookupDelay), time.Now())
@@ -135,11 +157,20 @@ func TestChallengesHoldsNewValueForCACache(t *testing.T) {
 		assert.Equal(t, shown, time.Now(), "a resent value is not held")
 
 		require.NoError(t, c.Present(ctx, testOwner+1, testName, "value-3"))
-		assert.Equal(t, shown.Add(ChallengeTTL+caLookupDelay), time.Now(), "a node that took the name over is held too")
+		assert.Equal(
+			t,
+			shown.Add(ChallengeTTL+caLookupDelay),
+			time.Now(),
+			"a node that took the name over is held too",
+		)
 
 		ctx, cancel := context.WithCancel(ctx)
 		cancel()
-		require.ErrorIs(t, c.Present(ctx, testOwner, testName, "value-4"), context.Canceled)
+		require.ErrorIs(
+			t,
+			c.Present(ctx, testOwner, testName, "value-4"),
+			context.Canceled,
+		)
 
 		c.Close(t.Context())
 	})
@@ -179,7 +210,12 @@ func TestChallengesFailedWaitKeepsValue(t *testing.T) {
 		cancel()
 
 		require.ErrorIs(t, c.Present(ctx, testOwner, testName, "value"), context.Canceled)
-		assert.Equal(t, []string{"value"}, p.Values(testName), "append must finish for a gone client")
+		assert.Equal(
+			t,
+			[]string{"value"},
+			p.Values(testName),
+			"append must finish for a gone client",
+		)
 
 		// A retry of the same value is not appended again.
 		require.NoError(t, c.Present(context.Background(), testOwner, testName, "value"))
@@ -210,7 +246,11 @@ func TestChallengesLimitsWaiters(t *testing.T) {
 		}
 
 		synctest.Wait()
-		require.ErrorIs(t, c.Present(context.Background(), testOwner, testName, "value"), ErrTooManyChallenges)
+		require.ErrorIs(
+			t,
+			c.Present(context.Background(), testOwner, testName, "value"),
+			ErrTooManyChallenges,
+		)
 
 		close(release)
 		synctest.Wait()
@@ -275,7 +315,11 @@ func (p appendGate) AppendRecords(
 // already under way and refuses later ones: Noise connections outlive
 // the HTTP server's shutdown, so Present can still be called.
 func TestChallengesCloseRefusesNewValues(t *testing.T) {
-	p := appendGate{Provider: &dnstest.Provider{}, entered: make(chan struct{}), release: make(chan struct{})}
+	p := appendGate{
+		Provider: &dnstest.Provider{},
+		entered:  make(chan struct{}),
+		release:  make(chan struct{}),
+	}
 	c := NewChallenges(p, testZone, nil, 0)
 
 	presented := make(chan error)
@@ -305,7 +349,11 @@ func TestChallengesEmptyValue(t *testing.T) {
 	p := &dnstest.Provider{}
 	c := newTestChallenges(p)
 
-	require.ErrorIs(t, c.Present(context.Background(), testOwner, testName, ""), ErrEmptyChallenge)
+	require.ErrorIs(
+		t,
+		c.Present(context.Background(), testOwner, testName, ""),
+		ErrEmptyChallenge,
+	)
 	assert.Empty(t, p.Calls())
 }
 

@@ -9,6 +9,7 @@ import (
 	"net/http/httptest"
 	"net/http/httputil"
 	"net/url"
+	"strconv"
 	"strings"
 	"sync"
 	"testing"
@@ -115,17 +116,22 @@ var usersListCases = []cliCase{
 		stdout: usersTable,
 		check: func(tb testing.TB, _ *fixture, r result) {
 			tb.Helper()
-			require.Equal(tb, []string{
-				"GET /api/headscale/v0/users?pageSize=2",
-				"GET /api/headscale/v0/users?pageSize=2&pageToken=" + strings.TrimPrefix(
-					r.asked[1],
-					"GET /api/headscale/v0/users?pageSize=2&pageToken=",
-				),
-				"GET /api/headscale/v0/users?pageSize=2&pageToken=" + strings.TrimPrefix(
-					r.asked[2],
-					"GET /api/headscale/v0/users?pageSize=2&pageToken=",
-				),
-			}, r.asked, "three pages of two")
+			require.Equal(
+				tb,
+				[]string{
+					"GET /api/headscale/v0/users?pageSize=2",
+					"GET /api/headscale/v0/users?pageSize=2&pageToken=" + strings.TrimPrefix(
+						r.asked[1],
+						"GET /api/headscale/v0/users?pageSize=2&pageToken=",
+					),
+					"GET /api/headscale/v0/users?pageSize=2&pageToken=" + strings.TrimPrefix(
+						r.asked[2],
+						"GET /api/headscale/v0/users?pageSize=2&pageToken=",
+					),
+				},
+				r.asked,
+				"three pages of two",
+			)
 			require.NotEqual(tb, r.asked[1], r.asked[2])
 		},
 	},
@@ -794,7 +800,7 @@ var usersCreateCases = []cliCase{
 		args: "users create 'bad name' --email x --picture-url javascript:alert(1)",
 		stderr: "Error: the server refused a value:\n" +
 			"  --email: is not one email address\n" +
-			"  <name>: is not a valid username: at least 2 characters, starting with a letter, of letters, digits, '-', '.', '_' and at most one '@'\n" +
+			"  <name>: is not a valid username: at least 2 characters, starting with a letter or a digit 0-9, of letters, digits, '-', '.', '_' and at most one '@'\n" +
 			"  --picture-url: is not an absolute http or https URL with a host and no user info\n",
 		code: 1,
 		check: func(tb testing.TB, f *fixture, _ result) {
@@ -931,7 +937,7 @@ var usersSetCases = []cliCase{
 		name: "a user needs a name",
 		args: "users set alice --name '' --email a@b.c",
 		stderr: "Error: the server refused a value:\n" +
-			"  --name: is not a valid username: at least 2 characters, starting with a letter, of letters, digits, '-', '.', '_' and at most one '@'\n",
+			"  --name: is not a valid username: at least 2 characters, starting with a letter or a digit 0-9, of letters, digits, '-', '.', '_' and at most one '@'\n",
 		code: 1,
 		check: func(tb testing.TB, f *fixture, _ result) {
 			tb.Helper()
@@ -1027,7 +1033,10 @@ func keyless(tb testing.TB, f *fixture, n types.NodeView) {
 		tb,
 		db.Exec("UPDATE nodes SET auth_key_id = NULL WHERE id = ?", n.ID()).Error,
 	)
-	require.NoError(tb, db.Exec("DELETE FROM credentials WHERE id = ?", id).Error)
+	require.NoError(
+		tb,
+		db.Exec("DELETE FROM credentials WHERE id = ?", id).Error,
+	)
 }
 
 // gone holds that the user is gone, with every node it owned.
@@ -1165,8 +1174,8 @@ var crowdNames = func() []string {
 }()
 
 // crowd gives alice the twenty nodes of crowdNames more, put in the node
-// store at once so that the setup waits one batch, not twenty; the time
-// it is done is the var since.
+// store at once so that the setup waits one batch, not twenty; the node
+// store's batch count once done is the var batches.
 func crowd(tb testing.TB, f *fixture) {
 	tb.Helper()
 
@@ -1190,7 +1199,7 @@ func crowd(tb testing.TB, f *fixture) {
 		keyless(tb, f, n)
 	}
 
-	f.vars["since"] = time.Now().Format(time.RFC3339Nano)
+	f.vars["batches"] = strconv.FormatUint(st.NodeStoreBatchesForTest(), 10)
 }
 
 const aliceQuestion = "Delete User 3 (alice), 3 nodes and 2 auth keys?\n  mynode, laptop, phone\n[y/N] "
@@ -1260,13 +1269,15 @@ var usersDeleteCases = []cliCase{
 			func(tb testing.TB, f *fixture, _ result) {
 				tb.Helper()
 
-				since, err := time.Parse(time.RFC3339Nano, f.vars["since"])
+				before, err := strconv.ParseUint(f.vars["batches"], 10, 64)
 				require.NoError(tb, err)
-				require.Less(
+				// One write takes the nodes, one rebuilds the peer maps
+				// for the user gone; a tick each, whatever the node count.
+				require.Equal(
 					tb,
-					time.Since(since),
-					3*time.Second,
-					"the delete waits a tick, not a tick for each node",
+					uint64(2),
+					f.srv.State().NodeStoreBatchesForTest()-before,
+					"the delete waits two ticks, not a tick for each node",
 				)
 			},
 		),

@@ -8,6 +8,7 @@ import (
 	"github.com/juanfont/headscale/hscontrol/types"
 	"github.com/juanfont/headscale/hscontrol/util"
 	"github.com/rs/zerolog/log"
+	"tailscale.com/types/views"
 	"tailscale.com/util/set"
 )
 
@@ -30,7 +31,12 @@ func ReduceRoutes(
 // - Previously approved routes are ALWAYS preserved (auto-approval never removes routes)
 // - New routes can be auto-approved according to policy
 // - Routes can only be removed by explicit admin action (not by auto-approval).
-func ApproveRoutesWithPolicy(pm PolicyManager, nv types.NodeView, currentApproved, announcedRoutes []netip.Prefix) ([]netip.Prefix, bool) {
+func ApproveRoutesWithPolicy(
+	pm PolicyManager,
+	nv types.NodeView,
+	currentApproved []netip.Prefix,
+	announcedRoutes views.Slice[netip.Prefix],
+) ([]netip.Prefix, bool) {
 	if pm == nil {
 		return currentApproved, false
 	}
@@ -40,7 +46,7 @@ func ApproveRoutesWithPolicy(pm PolicyManager, nv types.NodeView, currentApprove
 	approvedSet := set.SetOf(currentApproved)
 
 	// Then, check for new routes that can be auto-approved
-	for _, route := range announcedRoutes {
+	for _, route := range announcedRoutes.All() {
 		// Skip if already approved
 		if approvedSet.Contains(route) {
 			continue
@@ -72,7 +78,9 @@ func ApproveRoutesWithPolicy(pm PolicyManager, nv types.NodeView, currentApprove
 
 		for _, route := range newApproved {
 			_, exists := slices.BinarySearchFunc(
-				sortedCurrent, route, netip.Prefix.Compare,
+				sortedCurrent,
+				route,
+				netip.Prefix.Compare,
 			)
 			if !exists {
 				added = append(added, route)

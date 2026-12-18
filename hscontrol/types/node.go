@@ -32,12 +32,16 @@ import (
 
 var (
 	ErrNodeAddressesInvalid = errors.New("parsing node addresses")
-	ErrHostnameTooLong      = errors.New("hostname too long, cannot accept more than 255 ASCII chars")
-	ErrNodeHasNoGivenName   = errors.New("node has no given name")
-	ErrNodeUserHasNoName    = errors.New("node user has no name")
-	ErrCannotRemoveAllTags  = errors.New("cannot remove all tags from node")
-	ErrInvalidNodeView      = errors.New("cannot convert invalid NodeView to tailcfg.Node")
-	ErrExpiryOutOfRange     = errors.New(
+	ErrHostnameTooLong      = errors.New(
+		"hostname too long, cannot accept more than 255 ASCII chars",
+	)
+	ErrNodeHasNoGivenName  = errors.New("node has no given name")
+	ErrNodeUserHasNoName   = errors.New("node user has no name")
+	ErrCannotRemoveAllTags = errors.New("cannot remove all tags from node")
+	ErrInvalidNodeView     = errors.New(
+		"cannot convert invalid NodeView to tailcfg.Node",
+	)
+	ErrExpiryOutOfRange = errors.New(
 		"key expiry is outside the years 0 to 9999 in UTC",
 	)
 	ErrHostinfoTooLarge = errors.New("hostinfo too large")
@@ -193,6 +197,8 @@ type Node struct {
 	// again with another key keeps it, as Tailscale does; a user claiming a
 	// tagged node clears it.
 	Ephemeral bool `gorm:"default:false"`
+
+	Approved bool `gorm:"not null;default:false"`
 
 	Expiry *time.Time
 
@@ -485,9 +491,13 @@ func RouteRanges(prefixes []netip.Prefix) []netipx.IPRange {
 // matching node2's IPs, node2's approved subnet routes, or "the
 // internet" when node2 is an exit node — grants access.
 func (node *Node) CanAccess(matchers []matcher.Match, node2 *Node) bool {
-	return node.canAccess(matchers, node2,
-		RouteRanges(node.SubnetRoutes()), RouteRanges(node2.SubnetRoutes()),
-		node2.IsExitNode())
+	return node.canAccess(
+		matchers,
+		node2,
+		RouteRanges(node.SubnetRoutes()),
+		RouteRanges(node2.SubnetRoutes()),
+		node2.IsExitNode(),
+	)
 }
 
 // canAccess is [Node.CanAccess] with the snapshot-stable route data supplied by
@@ -674,7 +684,9 @@ func ValidateExpiry(expiry time.Time) (time.Time, error) {
 	utc := expiry.UTC()
 	if year := utc.Year(); year < 0 || year > 9999 {
 		return time.Time{}, fmt.Errorf(
-			"%w: %s", ErrExpiryOutOfRange, expiry.Format(time.RFC3339),
+			"%w: %s",
+			ErrExpiryOutOfRange,
+			expiry.Format(time.RFC3339),
 		)
 	}
 
@@ -788,7 +800,11 @@ func ValidateHostinfo(hi *tailcfg.Hostinfo) error {
 	}
 
 	if len(hi.Hostname) > MaxHostnameLength {
-		return fmt.Errorf("%w: hostname exceeds %d bytes", ErrHostinfoTooLarge, MaxHostnameLength)
+		return fmt.Errorf(
+			"%w: hostname exceeds %d bytes",
+			ErrHostinfoTooLarge,
+			MaxHostnameLength,
+		)
 	}
 
 	if len(hi.RoutableIPs) > MaxRoutableIPs {
@@ -796,7 +812,11 @@ func ValidateHostinfo(hi *tailcfg.Hostinfo) error {
 	}
 
 	if len(hi.RequestTags) > MaxRequestTags {
-		return fmt.Errorf("%w: more than %d requested tags", ErrHostinfoTooLarge, MaxRequestTags)
+		return fmt.Errorf(
+			"%w: more than %d requested tags",
+			ErrHostinfoTooLarge,
+			MaxRequestTags,
+		)
 	}
 
 	// Encoding also counts fields added upstream without a local field list.
@@ -811,7 +831,12 @@ func ValidateHostinfo(hi *tailcfg.Hostinfo) error {
 		}
 
 		if len(encoded) > MaxHostinfoSize {
-			return fmt.Errorf("%w: %d bytes, limit %d", ErrHostinfoTooLarge, len(encoded), MaxHostinfoSize)
+			return fmt.Errorf(
+				"%w: %d bytes, limit %d",
+				ErrHostinfoTooLarge,
+				len(encoded),
+				MaxHostinfoSize,
+			)
 		}
 	}
 
@@ -937,10 +962,22 @@ func (node *Node) DebugString() string {
 		fmt.Fprintf(&sb, "\tTagged: %v\n", node.Tags)
 
 		if node.User != nil {
-			fmt.Fprintf(&sb, "\tCreated by: %s (%d, %q)\n", node.User.Display(), node.User.ID, node.User.Username())
+			fmt.Fprintf(
+				&sb,
+				"\tCreated by: %s (%d, %q)\n",
+				node.User.Display(),
+				node.User.ID,
+				node.User.Username(),
+			)
 		}
 	} else if node.User != nil {
-		fmt.Fprintf(&sb, "\tUser-owned: %s (%d, %q)\n", node.User.Display(), node.User.ID, node.User.Username())
+		fmt.Fprintf(
+			&sb,
+			"\tUser-owned: %s (%d, %q)\n",
+			node.User.Display(),
+			node.User.ID,
+			node.User.Username(),
+		)
 	} else {
 		fmt.Fprintf(&sb, "\tOrphaned: no user or tags\n")
 	}
@@ -969,7 +1006,9 @@ func (nv NodeView) MarshalZerologObject(e *zerolog.Event) {
 // `tailscale cert`: its MagicDNS name without the trailing dot, exactly as
 // the client matches it against its own name.
 func (nv NodeView) CertDomain(cfg *Config) (string, bool) {
-	if !nv.Valid() || !cfg.DNSConfig.Certificates.Enabled {
+	// A device that waits for approval is not part of the tailnet, and a
+	// certificate would outlive the wait.
+	if !nv.Valid() || !nv.Approved() || !cfg.DNSConfig.Certificates.Enabled {
 		return "", false
 	}
 
@@ -1084,12 +1123,14 @@ func (nv NodeView) CanAccessRoutes(
 	return nv.ж.CanAccessRoutes(matchers, routes)
 }
 
-func (nv NodeView) AnnouncedRoutes() []netip.Prefix {
+// AnnouncedRoutes is [Node.AnnouncedRoutes] as a read-only view: the slice
+// belongs to the shared NodeStore snapshot.
+func (nv NodeView) AnnouncedRoutes() views.Slice[netip.Prefix] {
 	if !nv.Valid() {
-		return nil
+		return views.Slice[netip.Prefix]{}
 	}
 
-	return nv.ж.AnnouncedRoutes()
+	return views.SliceOf(nv.ж.AnnouncedRoutes())
 }
 
 func (nv NodeView) SubnetRoutes() []netip.Prefix {
@@ -1180,7 +1221,8 @@ func (nv NodeView) ClaimableBy(userID UserID) bool {
 	// A key that tags owned from the start, as /api/headscale/v0 makes it,
 	// records its maker apart. A user's key whose owner was deleted has no
 	// tags, and nobody claims its node.
-	return k.Tags().Len() > 0 && k.CreatedByUserID().Valid() && UserID(k.CreatedByUserID().Get()) == userID
+	return k.Tags().Len() > 0 && k.CreatedByUserID().Valid() &&
+		UserID(k.CreatedByUserID().Get()) == userID
 }
 
 // IsExpired returns whether the node registration has expired.
@@ -1252,13 +1294,21 @@ func (nv NodeView) Revision() string {
 	// restart, and the revision with it.
 	if exp, ok := nv.KeyExpiry(); ok {
 		exp = exp.Truncate(time.Microsecond)
-		field(strconv.FormatInt(exp.Unix(), util.Base10) + "." + strconv.Itoa(exp.Nanosecond()))
+		field(
+			strconv.FormatInt(
+				exp.Unix(),
+				util.Base10,
+			) + "." + strconv.Itoa(
+				exp.Nanosecond(),
+			),
+		)
 	} else {
 		field("")
 	}
 
 	// The switch is shown even with no time stored.
 	field(strconv.FormatBool(nv.KeyExpiryDisabled()))
+	field(strconv.FormatBool(nv.Approved()))
 
 	return hex.EncodeToString(h.Sum(nil)[:8])
 }
@@ -1442,7 +1492,7 @@ func sameSlice[E comparable](a, b []E) bool {
 // and enabled exit routes because autogroup:internet and exit-node
 // reduction depend on which exit nodes are advertised-and-approved.
 func (nv NodeView) HasPolicyChange(other NodeView) bool {
-	if nv.TypedUserID() != other.TypedUserID() {
+	if nv.Approved() != other.Approved() || nv.TypedUserID() != other.TypedUserID() {
 		return true
 	}
 
@@ -1461,7 +1511,7 @@ func (nv NodeView) HasPolicyChange(other NodeView) bool {
 		return true
 	}
 
-	if sameSlice(nv.AnnouncedRoutes(), other.AnnouncedRoutes()) &&
+	if sameSlice(nv.ж.AnnouncedRoutes(), other.ж.AnnouncedRoutes()) &&
 		sameSlice(nv.ж.ApprovedRoutes, other.ж.ApprovedRoutes) {
 		return false
 	}
@@ -1531,7 +1581,10 @@ func (nv NodeView) TailNode(
 
 	// Own addresses lead, as on SaaS: `tailscale whois` prints AllowedIPs[2:]
 	// as the peer's routes.
-	allowedIPs := slices.Concat(addresses, slices.SortedFunc(slices.Values(allRoutes), netip.Prefix.Compare))
+	allowedIPs := slices.Concat(
+		addresses,
+		slices.SortedFunc(slices.Values(allRoutes), netip.Prefix.Compare),
+	)
 
 	// PrimaryRoutes only includes non-exit subnet routes for HA tracking.
 	var primaryRoutes []netip.Prefix

@@ -42,7 +42,12 @@ func ParseLoginURLFromCLILogin(output string) (*url.URL, error) {
 		line = strings.TrimSpace(line)
 		if strings.HasPrefix(line, "http://") || strings.HasPrefix(line, "https://") {
 			if urlStr != "" {
-				return nil, fmt.Errorf("%w: %s and %s", ErrMultipleURLsFound, urlStr, line)
+				return nil, fmt.Errorf(
+					"%w: %s and %s",
+					ErrMultipleURLsFound,
+					urlStr,
+					line,
+				)
 			}
 
 			urlStr = line
@@ -113,7 +118,9 @@ func ParseTraceroute(output string) (Traceroute, error) {
 	}
 
 	// Parse the header line - handle both 'traceroute' and 'tracert' (Windows)
-	headerRegex := regexp.MustCompile(`(?i)(?:traceroute|tracing route) to ([^ ]+) (?:\[([^\]]+)\]|\(([^)]+)\))`)
+	headerRegex := regexp.MustCompile(
+		`(?i)(?:traceroute|tracing route) to ([^ ]+) (?:\[([^\]]+)\]|\(([^)]+)\))`,
+	)
 
 	headerMatches := headerRegex.FindStringSubmatch(lines[0])
 	if len(headerMatches) < 2 {
@@ -182,7 +189,11 @@ func ParseTraceroute(output string) (Traceroute, error) {
 			firstSpace := strings.Index(remainder, " ")
 			if firstSpace > 0 {
 				firstPart := remainder[:firstSpace]
-				if _, err := strconv.ParseFloat(strings.TrimPrefix(firstPart, "<"), 64); err == nil { //nolint:noinlineerr
+				//nolint:noinlineerr
+				if _, err := strconv.ParseFloat(
+					strings.TrimPrefix(firstPart, "<"),
+					64,
+				); err == nil {
 					latencyFirst = true
 				}
 			}
@@ -280,7 +291,8 @@ func IsCI() bool {
 // it's purely for observability and correlating log entries during the registration process.
 func GenerateRegistrationKey() (string, error) {
 	const (
-		registerKeyPrefix = "hskey-reg-" //nolint:gosec // This is a vanity key for logging, not a credential
+		//nolint:gosec // This is a vanity key for logging, not a credential
+		registerKeyPrefix = "hskey-reg-"
 		registerKeyLength = 64
 	)
 

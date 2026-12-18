@@ -8,6 +8,7 @@ import (
 	"net/netip"
 	"slices"
 	"strconv"
+	"sync"
 	"testing"
 
 	"github.com/juanfont/headscale/hscontrol/types"
@@ -33,9 +34,7 @@ func (pol *Policy) compileOtherDestsReference(
 
 	// DstPorts rules from InternetProtocols.
 	for _, ipp := range grant.InternetProtocols {
-		destPorts := pol.destinationsToNetPortRange(
-			users, nodes, otherDests, ipp.Ports,
-		)
+		destPorts := pol.destinationsToNetPortRange(users, nodes, otherDests, ipp.Ports)
 
 		if len(destPorts) > 0 && len(srcIPStrings) > 0 {
 			rules = append(rules, tailcfg.FilterRule{
@@ -64,7 +63,10 @@ func (pol *Policy) compileOtherDestsReference(
 
 		for i, dst := range otherDests {
 			// Tailscale writes a destination the document repeats once.
-			if slices.ContainsFunc(otherDests[:i], func(o Alias) bool { return o.String() == dst.String() }) {
+			if slices.ContainsFunc(
+				otherDests[:i],
+				func(o Alias) bool { return o.String() == dst.String() },
+			) {
 				continue
 			}
 
@@ -89,9 +91,7 @@ func (pol *Policy) compileOtherDestsReference(
 		if len(capGrants) > 0 {
 			srcPrefixes := make([]netip.Prefix, 0, len(resolvedSrcs)*2)
 			for _, ips := range resolvedSrcs {
-				srcPrefixes = append(
-					srcPrefixes, ips.Prefixes()...,
-				)
+				srcPrefixes = append(srcPrefixes, ips.Prefixes()...)
 			}
 
 			rules = append(rules, tailcfg.FilterRule{
@@ -109,9 +109,7 @@ func (pol *Policy) compileOtherDestsReference(
 
 			rules = append(
 				rules,
-				companionCapGrantRules(
-					dstIPStrings, srcPrefixes, grant.App,
-				)...,
+				companionCapGrantRules(dstIPStrings, srcPrefixes, grant.App)...,
 			)
 		}
 	}
@@ -173,9 +171,10 @@ func compileOtherDestsFixture(
 	nodes := make(types.Nodes, nodeCount)
 	for i := range nodes {
 		u := users[i%len(users)]
+		//nolint:gosec
 		ip4 := netip.AddrFrom4(
 			[4]byte{100, 64, byte(i / 256), byte(i % 256)},
-		) //nolint:gosec
+		)
 		ip6 := netip.MustParseAddr(fmt.Sprintf("fd7a:115c:a1e0::%x", i+1))
 
 		n := &types.Node{
@@ -218,9 +217,12 @@ func assertCompileOtherDestsReference(
 	srcs, err := resolveSources(pol, grant.Sources, users, nodes.ViewSlice())
 	require.NoError(t, err)
 
-	srcStrings := buildSrcIPStrings(srcs,
-		sourcesHaveWildcard(grant.Sources), sourcesHaveDangerAll(grant.Sources),
-		nodes.ViewSlice())
+	srcStrings := buildSrcIPStrings(
+		srcs,
+		sourcesHaveWildcard(grant.Sources),
+		sourcesHaveDangerAll(grant.Sources),
+		nodes.ViewSlice(),
+	)
 	if grant.Sources != nil && len(grant.Sources) == 0 {
 		srcStrings = []string{}
 	}
@@ -240,11 +242,23 @@ func assertCompileOtherDestsReference(
 	var wantLog, gotLog bytes.Buffer
 
 	log.Logger = zerolog.New(&wantLog)
-	want := pol.compileOtherDestsReference(users, nodes.ViewSlice(), grant,
-		grant.Destinations, srcs, srcStrings)
+	want := pol.compileOtherDestsReference(
+		users,
+		nodes.ViewSlice(),
+		grant,
+		grant.Destinations,
+		srcs,
+		srcStrings,
+	)
 	log.Logger = zerolog.New(&gotLog)
-	got := pol.compileOtherDests(users, nodes.ViewSlice(), grant,
-		grant.Destinations, srcs, srcStrings)
+	got := pol.compileOtherDests(
+		users,
+		nodes.ViewSlice(),
+		grant,
+		grant.Destinations,
+		srcs,
+		srcStrings,
+	)
 
 	require.Equal(t, want, got, "ordered rules, duplicates, and nil/empty must match")
 	require.Equal(t, wantLog.String(), gotLog.String(), "resolution logs must match")
@@ -424,7 +438,10 @@ func TestCompileOtherDestsRandomizedReference(t *testing.T) {
 			}
 
 			if rng.IntN(3) == 0 {
-				users = append(users, types.User{ID: 100, Name: users[0].Name})
+				users = append(
+					users,
+					types.User{ID: 100, Name: users[0].Name},
+				)
 				grant.Destinations = append(
 					grant.Destinations,
 					gp("group:all"),
@@ -463,13 +480,29 @@ func TestCompileOtherDestsResolvesOnce(t *testing.T) {
 	dst := &countedDestination{Alias: gp("group:all")}
 	grant.Destinations = Aliases{dst}
 
-	want := pol.compileOtherDestsReference(users, nodes.ViewSlice(), grant,
-		grant.Destinations, srcs, srcStrings)
+	want := pol.compileOtherDestsReference(
+		users,
+		nodes.ViewSlice(),
+		grant,
+		grant.Destinations,
+		srcs,
+		srcStrings,
+	)
 	require.Equal(t, len(grant.InternetProtocols)+1, dst.calls)
 	dst.calls = 0
-	got := pol.compileOtherDests(users, nodes.ViewSlice(), grant,
-		grant.Destinations, srcs, srcStrings)
-	require.Equal(t, want, got)
+	got := pol.compileOtherDests(
+		users,
+		nodes.ViewSlice(),
+		grant,
+		grant.Destinations,
+		srcs,
+		srcStrings,
+	)
+	require.Equal(
+		t,
+		want,
+		got,
+	)
 	require.Equal(
 		t,
 		1,
@@ -525,14 +558,26 @@ func BenchmarkCompileOtherDests(b *testing.B) {
 				false,
 				nodes.ViewSlice(),
 			)
-			want := pol.compileOtherDestsReference(users, nodes.ViewSlice(), grant,
-				grant.Destinations, srcs, srcStrings)
+			want := pol.compileOtherDestsReference(
+				users,
+				nodes.ViewSlice(),
+				grant,
+				grant.Destinations,
+				srcs,
+				srcStrings,
+			)
 			require.NotEmpty(b, want)
 			require.Equal(
 				b,
 				want,
-				pol.compileOtherDests(users, nodes.ViewSlice(), grant,
-					grant.Destinations, srcs, srcStrings),
+				pol.compileOtherDests(
+					users,
+					nodes.ViewSlice(),
+					grant,
+					grant.Destinations,
+					srcs,
+					srcStrings,
+				),
 			)
 
 			for _, impl := range []struct {
@@ -559,4 +604,42 @@ func BenchmarkCompileOtherDests(b *testing.B) {
 			}
 		})
 	}
+}
+
+// TestCompileGrantsDoesNotWriteIntoPolicy holds compileGrants to reading the
+// policy only: callers share one [Policy] and compile it concurrently.
+func TestCompileGrantsDoesNotWriteIntoPolicy(t *testing.T) {
+	// encoding/json returns cap == len, which hides the aliasing; other
+	// decoders leave spare capacity.
+	grants := make([]Grant, 1, 4)
+	grants[0] = Grant{
+		Sources:      Aliases{up("user1@")},
+		Destinations: Aliases{tp("tag:server")},
+		InternetProtocols: []ProtocolPort{
+			{Ports: []tailcfg.PortRange{tailcfg.PortRangeAny}},
+		},
+	}
+
+	pol := &Policy{
+		Grants: grants,
+		ACLs: []ACL{{
+			Action:  "accept",
+			Sources: []Alias{agp("autogroup:member")},
+			Destinations: []AliasWithPorts{
+				aliasWithPorts(tp("tag:database"), tailcfg.PortRangeAny),
+			},
+		}},
+	}
+
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Go(func() {
+			pol.compileGrants(nil, views.Slice[types.NodeView]{})
+		})
+	}
+
+	wg.Wait()
+
+	spare := pol.Grants[len(pol.Grants):cap(pol.Grants)]
+	require.Equal(t, make([]Grant, len(spare)), spare)
 }

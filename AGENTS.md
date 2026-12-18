@@ -61,13 +61,16 @@ zizmor, `golangci-lint --new-from-rev=HEAD~1`, vendor hash). Never skip them
   the record; use it only for DB writes and mutable working copies.
   `grep AsStruct hscontrol/api` must come back empty.
 
-- **Line length 88 in the new packages only.** `golines` wraps
-  `cmd/headscale/cli/`, `cmdline/`, `client/`, `hscontrol/api/headscale/v0/`
-  and `hscontrol/offline/` (the `path-except` rule in `.golangci.yaml`); the
-  rest of the tree has no limit. `make fmt` and the hook keep that scope;
-  `golangci-lint fmt` ignores it and rewraps old files. A `//nolint` goes on
-  its own line above a statement golines may split: a trailing one moves to
-  the statement's last line and stops covering the line it was for.
+- **Line length 90.** `golines` wraps the whole tree and never joins lines;
+  the `wrapform` linter (`tools/wrapform`) keeps wraps consistent: a list
+  splits all its items or none, neighbour calls of one function share one
+  shape, a call is one line or one argument per line. `make fmt` fixes both.
+  `wrapform` is built into the golangci-lint of `nix develop`
+  (`nix/golangci-lint.nix`); any other golangci-lint fails on the config.
+  Comments and `//nolint` go on their own line above a statement golines may
+  split: a trailing one counts toward the width, and on a split a `//nolint`
+  moves to the last line and stops covering the line it was for.
+  `golangci-lint fmt` regroups some imports that lint accepts.
 
 - **CLI layers.** `cmdline` (the parser) ← `cmdline/command` and
   `cmdline/table` (generic: no Headscale import but `cmdline/...`, held by
@@ -79,7 +82,8 @@ zizmor, `golangci-lint --new-from-rev=HEAD~1`, vendor hash). Never skip them
   `Result`/`Err`, decoding held to `client/shape`), and `client.New` builds
   it with the transport (version check, timeout, unix socket).
 
-- **zerolog**: prefer single-line chains. When building an event
+- **zerolog**: prefer single-line chains; fields several calls share go on
+  a sub-logger (`log.With()...Logger()`). When building an event
   incrementally, reassign it (`e = e.Str("k", v)`); otherwise the field is
   silently dropped.
 
@@ -104,6 +108,9 @@ zizmor, `golangci-lint --new-from-rev=HEAD~1`, vendor hash). Never skip them
 ## Testing
 
 - Prefer `hscontrol/servertest/` (in-memory) over `integration/` (Docker).
+- Test data lives in the repository; a test never reads a file from outside
+  it. Captures go into `hscontrol/servertest/testdata/steps/` as recorded,
+  whatever their size: the large-file hook excludes that directory.
 - Integration flakes are almost always code. Read `hs-*.stderr.log` before
   blaming Docker.
 - Some races surface only on SQLite or only on PostgreSQL (`hi run --postgres`).
@@ -118,6 +125,15 @@ The NixOS test kit is consumed by other projects: the "Contract" in
 region, `HEADSCALE_DEBUG_INSECURE_TLS_LISTEN_ADDR`, the CLI commands
 `hs-authkey` calls). Breaking it needs a "NixOS test kit" BREAKING entry in
 `CHANGELOG.md`.
+
+## Changelog
+
+Read `.agents/skills/changelog/SKILL.md` before any edit to `CHANGELOG.md`.
+
+## Releases
+
+Read `.agents/skills/release/SKILL.md` before any release step: a release
+branch, a tag, the text of a GitHub release.
 
 ## Commits
 

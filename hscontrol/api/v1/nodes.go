@@ -16,6 +16,7 @@ import (
 	"time"
 
 	"github.com/danielgtaylor/huma/v2"
+	"github.com/juanfont/headscale/hscontrol/state"
 	"github.com/juanfont/headscale/hscontrol/types"
 	"github.com/juanfont/headscale/hscontrol/util"
 	"tailscale.com/net/tsaddr"
@@ -149,9 +150,14 @@ type expireNodeInput struct {
 // expireQueryParams documents the query Resolve reads; the input struct
 // cannot, since Huma's parser would read some forms the gateway refused.
 var expireQueryParams = []*huma.Param{
-	{Name: "expiry", In: "query", Schema: &huma.Schema{Type: huma.TypeString, Format: "date-time"}},
 	{
-		Name: "disableExpiry", In: "query",
+		Name:   "expiry",
+		In:     "query",
+		Schema: &huma.Schema{Type: huma.TypeString, Format: "date-time"},
+	},
+	{
+		Name:        "disableExpiry",
+		In:          "query",
 		Description: "When true, sets expiry to null (node will never expire).",
 		Schema:      &huma.Schema{Type: huma.TypeBoolean},
 	},
@@ -354,14 +360,19 @@ func registerNodeReadOps(api huma.API, b Backend) {
 		Tags:        []string{"Nodes"},
 		Security:    bearerAuth,
 	}, func(ctx context.Context, in *listNodesInput) (*listNodesOutput, error) {
-		nodes := b.State.ListNodes()
+		// One snapshot, so a failover mid-list cannot show a prefix under
+		// two routers or none.
+		snap := b.State.NodeSnapshot()
+
+		nodes := snap.ListNodes()
+
 		if in.User != "" {
 			user, err := b.State.GetUserByName(in.User)
 			if err != nil {
 				return nil, mapError("listing nodes", err)
 			}
 
-			nodes = b.State.ListNodesByUser(types.UserID(user.ID))
+			nodes = snap.ListNodesByUser(types.UserID(user.ID))
 		}
 
 		out := &listNodesOutput{}
@@ -379,7 +390,7 @@ func registerNodeReadOps(api huma.API, b Backend) {
 
 			// SubnetRoutes is the routes actively served, exit routes included.
 			n.SubnetRoutes = util.PrefixesToString(
-				append(b.State.GetNodePrimaryRoutes(node.ID()), node.ExitRoutes()...),
+				append(snap.PrimaryRoutesForNode(node.ID()), node.ExitRoutes()...),
 			)
 
 			out.Body.Nodes[i] = n
@@ -416,6 +427,11 @@ func registerNodeWriteOps(api huma.API, b Backend) {
 		changes, err := b.State.DeleteNode(node)
 		b.Change(changes...)
 
+		// Another delete removed it after the lookup.
+		if errors.Is(err, state.ErrNodeNotInNodeStore) {
+			return nil, huma.Error404NotFound("node not found")
+		}
+
 		if err != nil {
 			return nil, huma.Error500InternalServerError("deleting node", err)
 		}
@@ -448,7 +464,9 @@ func registerNodeWriteOps(api huma.API, b Backend) {
 			// way.
 			if b := in.Body.DisableExpiry; b != nil {
 				if in.queryDisable != nil && *in.queryDisable != *b {
-					return nil, huma.Error400BadRequest("disableExpiry in the query and the body differ")
+					return nil, huma.Error400BadRequest(
+						"disableExpiry in the query and the body differ",
+					)
 				}
 
 				disableExpiry = disableExpiry || *b
@@ -456,8 +474,11 @@ func registerNodeWriteOps(api huma.API, b Backend) {
 
 			// Two different times leave no safe guess; expiring now would lose
 			// the node.
-			if customExpiry != nil && in.Body.Expiry != nil && !customExpiry.Equal(*in.Body.Expiry) {
-				return nil, huma.Error400BadRequest("expiry in the query and the body differ")
+			if customExpiry != nil && in.Body.Expiry != nil &&
+				!customExpiry.Equal(*in.Body.Expiry) {
+				return nil, huma.Error400BadRequest(
+					"expiry in the query and the body differ",
+				)
 			}
 
 			if customExpiry == nil {
@@ -466,7 +487,9 @@ func registerNodeWriteOps(api huma.API, b Backend) {
 		}
 
 		if disableExpiry && customExpiry != nil {
-			return nil, huma.Error400BadRequest("cannot set both disable_expiry and expiry")
+			return nil, huma.Error400BadRequest(
+				"cannot set both disable_expiry and expiry",
+			)
 		}
 
 		expiry := time.Now()
@@ -599,7 +622,9 @@ func registerNodeAdminOps(api huma.API, b Backend) {
 
 			maskErr := util.CheckRouteMasked(prefix)
 			if maskErr != nil {
-				return nil, huma.Error400BadRequest(prefix.String() + " " + maskErr.Error())
+				return nil, huma.Error400BadRequest(
+					prefix.String() + " " + maskErr.Error(),
+				)
 			}
 
 			// One exit route implies both families, else the client won't
@@ -680,7 +705,10 @@ func registerNodeAdminOps(api huma.API, b Backend) {
 		Security:    bearerAuth,
 	}, func(ctx context.Context, in *backfillNodeIPsInput) (*backfillNodeIPsOutput, error) {
 		if !in.Confirmed {
-			return nil, huma.Error400BadRequest("backfilling node IPs", errBackfillNotConfirmed)
+			return nil, huma.Error400BadRequest(
+				"backfilling node IPs",
+				errBackfillNotConfirmed,
+			)
 		}
 
 		changes, cs, err := b.State.BackfillNodeIPs()
@@ -776,8 +804,8 @@ func nodeFromView(view types.NodeView) Node {
 		GivenName:       view.GivenName(),
 		Online:          view.IsOnline().Valid() && view.IsOnline().Get(),
 		Ephemeral:       view.IsEphemeral(),
-		ApprovedRoutes:  nonNilStrings(util.PrefixesToString(view.ApprovedRoutes().AsSlice())),
-		AvailableRoutes: nonNilStrings(util.PrefixesToString(view.AnnouncedRoutes())),
+		ApprovedRoutes:  nonNilStrings(util.PrefixViewToString(view.ApprovedRoutes())),
+		AvailableRoutes: nonNilStrings(util.PrefixViewToString(view.AnnouncedRoutes())),
 		SubnetRoutes:    []string{},
 		Tags:            nonNilStrings(view.Tags().AsSlice()),
 	}

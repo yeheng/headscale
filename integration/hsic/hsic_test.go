@@ -18,10 +18,14 @@ import (
 
 // Sentinels, not credentials: each holds "sentinel" in its secret part.
 const (
-	apiSecret    = "hskey-api-0123456789ab-sentinelapisecret01"       //nolint:gosec // a sentinel
-	authSecret   = "hskey-auth-ba9876543210-sentinelauthsecret02"     //nolint:gosec // a sentinel
-	clientSecret = "hskey-client-c9f2a1-sentinelclientsecret03"       //nolint:gosec // a sentinel
-	tokenSecret  = "hskey-oauthtok-ab12cd34ef56-sentineltokensecret4" //nolint:gosec // a sentinel
+	//nolint:gosec // a sentinel
+	apiSecret = "hskey-api-0123456789ab-sentinelapisecret01"
+	//nolint:gosec // a sentinel
+	authSecret = "hskey-auth-ba9876543210-sentinelauthsecret02"
+	//nolint:gosec // a sentinel
+	clientSecret = "hskey-client-c9f2a1-sentinelclientsecret03"
+	//nolint:gosec // a sentinel
+	tokenSecret = "hskey-oauthtok-ab12cd34ef56-sentineltokensecret4"
 )
 
 // decodeInto is the failure of decoding out into a new T, as cliJSON makes it.
@@ -33,18 +37,30 @@ func decodeInto[T any](out string) error {
 		return nil
 	}
 
-	return decodeFailure([]string{binHeadscale, "auth", "keys", "create", "HEADSCALE_CLI_API_KEY=" + apiSecret}, out, err)
+	return decodeFailure(
+		[]string{
+			binHeadscale,
+			"auth",
+			"keys",
+			"create",
+			"HEADSCALE_CLI_API_KEY=" + apiSecret,
+		},
+		out,
+		err,
+	)
 }
 
 // serve answers every request with status and body as JSON.
 func serve(t *testing.T, status int, body string) string {
 	t.Helper()
 
-	srv := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
-		w.Header().Set("Content-Type", "application/json")
-		w.WriteHeader(status)
-		_, _ = w.Write([]byte(body))
-	}))
+	srv := httptest.NewServer(
+		http.HandlerFunc(func(w http.ResponseWriter, _ *http.Request) {
+			w.Header().Set("Content-Type", "application/json")
+			w.WriteHeader(status)
+			_, _ = w.Write([]byte(body))
+		}),
+	)
 	t.Cleanup(srv.Close)
 
 	return srv.URL
@@ -70,8 +86,18 @@ func TestNoSecretInFailures(t *testing.T) {
 			name: "a command that fails, secret in argv, stdout and stderr",
 			fail: func(*testing.T) error {
 				return execFailure(
-					[]string{binHeadscale, "auth", "keys", "create", "tag:a", "HEADSCALE_CLI_API_KEY=" + apiSecret},
-					`{"key":"`+authSecret+`"}`, "Error: "+clientSecret, dockertestutil.ErrDockertestCommandFailed)
+					[]string{
+						binHeadscale,
+						"auth",
+						"keys",
+						"create",
+						"tag:a",
+						"HEADSCALE_CLI_API_KEY=" + apiSecret,
+					},
+					`{"key":"`+authSecret+`"}`,
+					"Error: "+clientSecret,
+					dockertestutil.ErrDockertestCommandFailed,
+				)
 			},
 			cause: &dockertestutil.ErrDockertestCommandFailed,
 		},
@@ -100,7 +126,14 @@ func TestNoSecretInFailures(t *testing.T) {
 			fail: func(t *testing.T) error {
 				t.Helper()
 
-				_, _, err := createOAuthClient(context.Background(), serve(t, http.StatusOK, badCreated(clientSecret)), http.DefaultClient, apiSecret, []string{"auth_keys"}, nil)
+				_, _, err := createOAuthClient(
+					context.Background(),
+					serve(t, http.StatusOK, badCreated(clientSecret)),
+					http.DefaultClient,
+					apiSecret,
+					[]string{"auth_keys"},
+					nil,
+				)
 
 				return err
 			},
@@ -111,7 +144,18 @@ func TestNoSecretInFailures(t *testing.T) {
 			fail: func(t *testing.T) error {
 				t.Helper()
 
-				_, _, err := createOAuthClient(context.Background(), serve(t, http.StatusBadRequest, `{"message":"`+clientSecret+` `+tokenSecret+`"}`), http.DefaultClient, apiSecret, []string{"auth_keys"}, nil)
+				_, _, err := createOAuthClient(
+					context.Background(),
+					serve(
+						t,
+						http.StatusBadRequest,
+						`{"message":"`+clientSecret+` `+tokenSecret+`"}`,
+					),
+					http.DefaultClient,
+					apiSecret,
+					[]string{"auth_keys"},
+					nil,
+				)
 
 				return err
 			},
@@ -135,7 +179,13 @@ func TestNoSecretInFailures(t *testing.T) {
 				assert.NotContains(t, got, "sentinel")
 			}
 
-			assert.Contains(t, err.Error(), "-***", "the error names the credential: %s", err)
+			assert.Contains(
+				t,
+				err.Error(),
+				"-***",
+				"the error names the credential: %s",
+				err,
+			)
 
 			switch c := tt.cause.(type) {
 			case *error:

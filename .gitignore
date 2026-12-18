@@ -64,3 +64,5 @@ package.json
 **/testdata/rapid/
 
 rust/
+# Local Rewind exports contain guest memory and inputs.
+/rewind-failures/

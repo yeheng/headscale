@@ -47,22 +47,36 @@ func TestNewHeadscaleDNSProvider(t *testing.T) {
 		wantErr      string
 	}{
 		{
-			name:      "built from settings",
-			challenge: types.DNSChallengeConfig{ProviderSettings: map[string]any{"name": "cloudflare", "api_token": "file:" + token}},
+			name: "built from settings",
+			challenge: types.DNSChallengeConfig{
+				ProviderSettings: map[string]any{
+					"name":      "cloudflare",
+					"api_token": "file:" + token,
+				},
+			},
 			wantToken: "from-file",
 		},
 		{
 			name: "go-only provider wins",
 			challenge: types.DNSChallengeConfig{
-				ProviderSettings: map[string]any{"name": "cloudflare", "api_token": "settings"},
-				Provider:         goOnly,
+				ProviderSettings: map[string]any{
+					"name":      "cloudflare",
+					"api_token": "settings",
+				},
+				Provider: goOnly,
 			},
 			wantToken: "go-only",
 		},
 		{
-			name:      "unreadable secret",
-			challenge: types.DNSChallengeConfig{ProviderSettings: map[string]any{"name": "cloudflare", "api_token": "file:/nonexistent"}}, //nolint:gosec // a missing file, not a credential
-			wantErr:   "dns.challenge.provider.api_token: ",
+			name: "unreadable secret",
+			//nolint:gosec // a missing file, not a credential
+			challenge: types.DNSChallengeConfig{
+				ProviderSettings: map[string]any{
+					"name":      "cloudflare",
+					"api_token": "file:/nonexistent",
+				},
+			},
+			wantErr: "dns.challenge.provider.api_token: ",
 		},
 		{
 			name:         "one acme-dns account for node certificates",
@@ -123,7 +137,7 @@ func TestNewHeadscaleSecrets(t *testing.T) {
 				c.OIDC.Issuer = "http://127.0.0.1:1"
 				c.OIDC.ClientID = "headscale"
 				c.OIDC.ClientSecret = missing
-				c.OIDC.OnlyStartIfOIDCIsAvailable = false
+				c.OIDC.RequireProviderAtStartup = false
 			},
 			wantErr: "oidc.client_secret: ",
 			noFiles: true,
@@ -134,7 +148,7 @@ func TestNewHeadscaleSecrets(t *testing.T) {
 				c.OIDC.Issuer = "http://127.0.0.1:1"
 				c.OIDC.ClientID = "headscale"
 				c.OIDC.ClientSecret = missing
-				c.OIDC.OnlyStartIfOIDCIsAvailable = true
+				c.OIDC.RequireProviderAtStartup = true
 			},
 			wantErr: "oidc.client_secret: ",
 			noFiles: true,
@@ -143,7 +157,12 @@ func TestNewHeadscaleSecrets(t *testing.T) {
 			name: "postgres pass file missing",
 			set: func(c *types.Config) {
 				c.Database.Type = types.DatabasePostgres
-				c.Database.Postgres = types.PostgresConfig{Host: "127.0.0.1", Port: 1, Name: "headscale", Pass: missing}
+				c.Database.Postgres = types.PostgresConfig{
+					Host: "127.0.0.1",
+					Port: 1,
+					Name: "headscale",
+					Pass: missing,
+				}
 			},
 			wantErr: "database.postgres.pass: ",
 		},
@@ -172,7 +191,11 @@ func TestNewHeadscaleSecrets(t *testing.T) {
 				if tt.noFiles {
 					entries, err := os.ReadDir(tmpDir)
 					require.NoError(t, err)
-					assert.Empty(t, entries, "no noise key or database before the secret is read")
+					assert.Empty(
+						t,
+						entries,
+						"no noise key or database before the secret is read",
+					)
 				}
 
 				return
@@ -197,7 +220,7 @@ func validConfig(t *testing.T) types.Config {
 
 	cfg := config.Default()
 	cfg.ServerURL = "http://localhost:8080"
-	cfg.AutoUpdate.CheckVersions = false
+	cfg.AutoUpdate.CheckClientVersions = false
 	cfg.Noise.PrivateKeyPath = filepath.Join(dir, "noise_private.key")
 	cfg.Database.Type = types.DatabaseSqlite
 	cfg.Database.Sqlite.Path = filepath.Join(dir, "headscale_test.db")
@@ -264,7 +287,11 @@ func TestNewHeadscaleRejectsSharedKey(t *testing.T) {
 		cfg, dir := shared(t)
 
 		_, err := NewHeadscale(t.Context(), &cfg)
-		require.ErrorContains(t, err, "derp.server.private_key_path must differ from noise.private_key_path")
+		require.ErrorContains(
+			t,
+			err,
+			"derp.server.private_key_path must differ from noise.private_key_path",
+		)
 
 		entries, err := os.ReadDir(dir)
 		require.NoError(t, err)
@@ -278,7 +305,11 @@ func TestNewHeadscaleRejectsSharedKey(t *testing.T) {
 		t.Chdir(dir)
 
 		_, err := NewHeadscale(t.Context(), &cfg)
-		require.ErrorContains(t, err, "derp.server.private_key_path must differ from noise.private_key_path")
+		require.ErrorContains(
+			t,
+			err,
+			"derp.server.private_key_path must differ from noise.private_key_path",
+		)
 
 		entries, err := os.ReadDir(dir)
 		require.NoError(t, err)
@@ -296,7 +327,11 @@ func TestNewHeadscaleRejectsSharedKey(t *testing.T) {
 		require.NoError(t, err)
 
 		_, err = NewHeadscale(t.Context(), l.Config)
-		require.ErrorContains(t, err, "derp.server.private_key_path must differ from noise.private_key_path")
+		require.ErrorContains(
+			t,
+			err,
+			"derp.server.private_key_path must differ from noise.private_key_path",
+		)
 
 		entries, err := os.ReadDir(dir)
 		require.NoError(t, err)
@@ -379,7 +414,10 @@ func TestNewHeadscaleClosesTheDatabaseOnError(t *testing.T) {
 				t.Helper()
 
 				path := filepath.Join(t.TempDir(), "policy.hujson")
-				require.NoError(t, os.WriteFile(path, []byte(`{"acls": [{"action": "nope"}]}`), 0o600))
+				require.NoError(
+					t,
+					os.WriteFile(path, []byte(`{"acls": [{"action": "nope"}]}`), 0o600),
+				)
 
 				cfg.Policy.Mode = types.PolicyModeFile
 				cfg.Policy.Path = path
@@ -397,7 +435,7 @@ func TestNewHeadscaleClosesTheDatabaseOnError(t *testing.T) {
 				cfg.OIDC.Issuer = types.HTTPURL(issuer.URL)
 				cfg.OIDC.ClientID = "id"
 				cfg.OIDC.ClientSecret = "secret"
-				cfg.OIDC.OnlyStartIfOIDCIsAvailable = true
+				cfg.OIDC.RequireProviderAtStartup = true
 			},
 		},
 	}
@@ -434,16 +472,18 @@ func TestNewHeadscaleTwiceWithVerifyClients(t *testing.T) {
 // OIDC discovery at once, rather than after its timeout or by falling back
 // to CLI login and starting anyway.
 func TestNewHeadscaleStopsOnCancel(t *testing.T) {
-	issuer := httptest.NewServer(http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
-		<-r.Context().Done()
-	}))
+	issuer := httptest.NewServer(
+		http.HandlerFunc(func(_ http.ResponseWriter, r *http.Request) {
+			<-r.Context().Done()
+		}),
+	)
 	t.Cleanup(issuer.Close)
 
 	cfg := validConfig(t)
 	cfg.OIDC.Issuer = types.HTTPURL(issuer.URL)
 	cfg.OIDC.ClientID = "id"
 	cfg.OIDC.ClientSecret = "secret"
-	cfg.OIDC.OnlyStartIfOIDCIsAvailable = false
+	cfg.OIDC.RequireProviderAtStartup = false
 
 	ctx, cancel := context.WithCancel(t.Context())
 	time.AfterFunc(100*time.Millisecond, cancel)

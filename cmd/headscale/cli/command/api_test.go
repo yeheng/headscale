@@ -237,7 +237,8 @@ func TestFirstWriteClosesTheProbe(t *testing.T) {
 	)
 	require.NoError(t, err)
 
-	c := a.ClientInterface.(*clientv0.Client).Client //nolint:forcetypeassert // the generated client
+	//nolint:forcetypeassert // the generated client
+	c := a.ClientInterface.(*clientv0.Client).Client
 
 	req, err := http.NewRequestWithContext(
 		t.Context(),
@@ -624,7 +625,8 @@ func TestFirstWrite(t *testing.T) {
 		t.Cleanup(s.Close)
 
 		a := apiOf(t, s.URL, &types.VersionInfo{Version: "0.30.1"}, io.Discard)
-		c := a.ClientInterface.(*clientv0.Client).Client //nolint:forcetypeassert // the generated client
+		//nolint:forcetypeassert // the generated client
+		c := a.ClientInterface.(*clientv0.Client).Client
 
 		var err error
 
@@ -749,7 +751,8 @@ func TestProbeCredential(t *testing.T) {
 	t.Cleanup(s.Close)
 
 	a := apiOf(t, s.URL, &types.VersionInfo{Version: "dev"}, io.Discard)
-	c := a.ClientInterface.(*clientv0.Client).Client //nolint:forcetypeassert // the generated client
+	//nolint:forcetypeassert // the generated client
+	c := a.ClientInterface.(*clientv0.Client).Client
 
 	req, err := http.NewRequestWithContext(
 		t.Context(),
@@ -1427,7 +1430,11 @@ func TestWalk(t *testing.T) {
 		ids(got),
 		"the restart keeps no row twice",
 	)
-	require.Equal(t, []string{"2 ", "2 t2", "2 ", "2 t2"}, asked)
+	require.Equal(
+		t,
+		[]string{"2 ", "2 t2", "2 ", "2 t2"},
+		asked,
+	)
 
 	_, _, err = walkOf(t, 2)
 	require.EqualError(
@@ -1616,7 +1623,11 @@ func TestTimeout(t *testing.T) {
 		start = time.Now()
 		user, err := createUser(t.Context(), api(t, 2), "alice")
 		require.NoError(t, err, "the probe and the write each get their own timeout")
-		require.Equal(t, "3", user.Id)
+		require.Equal(
+			t,
+			"3",
+			user.Id,
+		)
 		require.Equal(
 			t,
 			4*timeout/3,

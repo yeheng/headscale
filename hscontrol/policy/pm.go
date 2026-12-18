@@ -24,7 +24,10 @@ type PolicyManager interface {
 	// SSHCheckParams resolves the SSH check period for src logging in to
 	// dst as localUser from the current policy, avoiding trust of
 	// client-provided URL params.
-	SSHCheckParams(srcNodeID, dstNodeID types.NodeID, localUser string) (time.Duration, bool)
+	SSHCheckParams(
+		srcNodeID, dstNodeID types.NodeID,
+		localUser string,
+	) (time.Duration, bool)
 	SetPolicy(pol []byte) (bool, error)
 	// PolicyInForce is the policy in force, for RestorePolicy.
 	PolicyInForce() *policyv2.PreparedPolicy
@@ -47,7 +50,7 @@ type PolicyManager interface {
 	NodeCanHaveTag(node types.NodeView, tag string) bool
 
 	// UserCanHaveTag reports whether the given user owns the given tag, i.e.
-	// is listed (directly or via a group) in the tag's tagOwners. This is the
+	// is listed directly, via a group or via autogroup:member. This is the
 	// user half of NodeCanHaveTag, used to authorise re-auth tag changes
 	// against the authenticating user rather than the node's stale ownership.
 	UserCanHaveTag(user types.UserView, tag string) bool
@@ -64,8 +67,8 @@ type PolicyManager interface {
 	UndefinedTag(tags []string) (string, bool)
 
 	// TagOwnedByTags reports whether a credential holding ownerTags may apply
-	// tag: true if tag is one of ownerTags, or tag's tagOwners list one of
-	// them (one hop). Authorises the tags an OAuth access token may set on the
+	// tag: a held tag, or one owned by a held tag or autogroup:tagged
+	// (one hop). Authorises the tags an OAuth access token may set on the
 	// auth keys it mints.
 	TagOwnedByTags(tag string, ownerTags []string) bool
 
@@ -113,7 +116,9 @@ type PolicyManager interface {
 	// include unselected entries when copying the whole compiled table is less work.
 	// The outer map is caller-owned; inner maps are shared and read-only.
 	// Empty selections or no compiled policy capabilities return nil; missing IDs read nil.
-	NodeCapMapsForPeers(peers views.Slice[types.NodeView]) map[types.NodeID]tailcfg.NodeCapMap
+	NodeCapMapsForPeers(
+		peers views.Slice[types.NodeView],
+	) map[types.NodeID]tailcfg.NodeCapMap
 
 	// NodesWithChangedCapMap returns the IDs of nodes whose nodeAttrs
 	// CapMap shifted during recent updateLocked calls. The buffer
@@ -133,7 +138,11 @@ type PolicyManager interface {
 }
 
 // NewPolicyManager returns a new [PolicyManager].
-func NewPolicyManager(pol []byte, users []types.User, nodes views.Slice[types.NodeView]) (PolicyManager, error) {
+func NewPolicyManager(
+	pol []byte,
+	users []types.User,
+	nodes views.Slice[types.NodeView],
+) (PolicyManager, error) {
 	var (
 		polMan PolicyManager
 		err    error
@@ -149,20 +158,32 @@ func NewPolicyManager(pol []byte, users []types.User, nodes views.Slice[types.No
 
 // ValidatePolicy reports whether a policy write of pol would be accepted
 // against users and nodes; see [policyv2.ValidatePolicy].
-func ValidatePolicy(pol []byte, users []types.User, nodes views.Slice[types.NodeView]) error {
+func ValidatePolicy(
+	pol []byte,
+	users []types.User,
+	nodes views.Slice[types.NodeView],
+) error {
 	return policyv2.ValidatePolicy(pol, users, nodes)
 }
 
 // PreparePolicy runs every check of a policy write of pol, tests included,
 // for [PolicyManager.InstallPolicy]; see [policyv2.PreparePolicy].
-func PreparePolicy(pol []byte, users []types.User, nodes views.Slice[types.NodeView]) (*policyv2.PreparedPolicy, error) {
+func PreparePolicy(
+	pol []byte,
+	users []types.User,
+	nodes views.Slice[types.NodeView],
+) (*policyv2.PreparedPolicy, error) {
 	return policyv2.PreparePolicy(pol, users, nodes)
 }
 
 // PolicyManagersForTest returns all available [PolicyManager] implementations to
 // be used in tests to validate them in tests that try to determine that they
 // behave the same.
-func PolicyManagersForTest(pol []byte, users []types.User, nodes views.Slice[types.NodeView]) ([]PolicyManager, error) {
+func PolicyManagersForTest(
+	pol []byte,
+	users []types.User,
+	nodes views.Slice[types.NodeView],
+) ([]PolicyManager, error) {
 	var polMans []PolicyManager
 
 	for _, pmf := range PolicyManagerFuncsForTest(pol) {
@@ -177,12 +198,21 @@ func PolicyManagersForTest(pol []byte, users []types.User, nodes views.Slice[typ
 	return polMans, nil
 }
 
-func PolicyManagerFuncsForTest(pol []byte) []func([]types.User, views.Slice[types.NodeView]) (PolicyManager, error) {
-	polmanFuncs := make([]func([]types.User, views.Slice[types.NodeView]) (PolicyManager, error), 0, 1)
+func PolicyManagerFuncsForTest(
+	pol []byte,
+) []func([]types.User, views.Slice[types.NodeView]) (PolicyManager, error) {
+	polmanFuncs := make(
+		[]func([]types.User, views.Slice[types.NodeView]) (PolicyManager, error),
+		0,
+		1,
+	)
 
-	polmanFuncs = append(polmanFuncs, func(u []types.User, n views.Slice[types.NodeView]) (PolicyManager, error) {
-		return policyv2.NewPolicyManager(pol, u, n)
-	})
+	polmanFuncs = append(
+		polmanFuncs,
+		func(u []types.User, n views.Slice[types.NodeView]) (PolicyManager, error) {
+			return policyv2.NewPolicyManager(pol, u, n)
+		},
+	)
 
 	return polmanFuncs
 }

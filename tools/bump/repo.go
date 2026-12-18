@@ -47,7 +47,15 @@ func openRepo(ctx context.Context) (*repo, error) {
 
 	r := &repo{Root: strings.TrimSpace(string(out))}
 
-	sys, err := r.run(ctx, "nix", "eval", "--impure", "--raw", "--expr", "builtins.currentSystem")
+	sys, err := r.run(
+		ctx,
+		"nix",
+		"eval",
+		"--impure",
+		"--raw",
+		"--expr",
+		"builtins.currentSystem",
+	)
 	if err != nil {
 		return nil, err
 	}
@@ -68,7 +76,8 @@ func (r *repo) runIn(ctx context.Context, dir string, argv ...string) (string, e
 		dir = filepath.Join(r.Root, dir)
 	}
 
-	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...) //nolint:gosec // argv is built from repo state, not user input
+	//nolint:gosec // argv is built from repo state, not user input
+	cmd := exec.CommandContext(ctx, argv[0], argv[1:]...)
 	cmd.Dir = dir
 
 	// Streams stay separate: nix writes progress and a dirty-tree warning to

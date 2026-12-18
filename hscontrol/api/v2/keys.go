@@ -51,7 +51,7 @@ type KeyDeviceCreateCapabilities struct {
 
 	Reusable      bool `json:"reusable"`
 	Ephemeral     bool `json:"ephemeral"`
-	Preauthorized bool `json:"preauthorized"`
+	Preauthorized bool `json:"preauthorized" required:"false"`
 	// Tags is not nullable:"false" nor required: the Tailscale clients send
 	// "tags":null for an untagged key and SaaS takes it left out. The response
 	// always emits [] via emptyIfNil.
@@ -165,7 +165,9 @@ func registerKeys(api huma.API, b Backend) {
 			return createAuthKey(ctx, b, in.Body)
 		default:
 			return nil, huma.Error400BadRequest(
-				"invalid key type, " + strconv.Quote(in.Body.KeyType) + " is not supported",
+				"invalid key type, " + strconv.Quote(
+					in.Body.KeyType,
+				) + " is not supported",
 			)
 		}
 	})
@@ -292,7 +294,11 @@ func registerKeys(api huma.API, b Backend) {
 	})
 }
 
-func listKeys(ctx context.Context, b Backend, in *listKeysInput) (*listKeysOutput, error) {
+func listKeys(
+	ctx context.Context,
+	b Backend,
+	in *listKeysInput,
+) (*listKeysOutput, error) {
 	err := requireDefaultTailnet(in.Tailnet)
 	if err != nil {
 		return nil, err
@@ -398,7 +404,11 @@ func requireCreateKeyScope(api huma.API) func(huma.Context, func(huma.Context)) 
 // createAuthKey creates a machine auth key (pre-auth key). Ownership: tags -> a
 // tagged key; no tags -> owned by the API key's user. An OAuth access token must
 // mint tagged keys, and each tag must be within the token's grant.
-func createAuthKey(ctx context.Context, b Backend, body CreateKeyRequest) (*keyOutput, error) {
+func createAuthKey(
+	ctx context.Context,
+	b Backend,
+	body CreateKeyRequest,
+) (*keyOutput, error) {
 	err := requireKeyScope(ctx, scope.AuthKeys)
 	if err != nil {
 		return nil, err
@@ -406,10 +416,14 @@ func createAuthKey(ctx context.Context, b Backend, body CreateKeyRequest) (*keyO
 
 	switch {
 	case body.ExpirySeconds < 0:
-		return nil, huma.Error400BadRequest("expirySeconds must be greater than or equal to 0")
+		return nil, huma.Error400BadRequest(
+			"expirySeconds must be greater than or equal to 0",
+		)
 	case body.ExpirySeconds > int64(defaultExpiry/time.Second):
-		return nil, huma.Error400BadRequest("expirySeconds must be less than or equal to " +
-			strconv.FormatInt(int64(defaultExpiry/time.Second), 10))
+		return nil, huma.Error400BadRequest(
+			"expirySeconds must be less than or equal to " +
+				strconv.FormatInt(int64(defaultExpiry/time.Second), 10),
+		)
 	}
 
 	var create KeyDeviceCreateCapabilities
@@ -475,6 +489,7 @@ func createAuthKey(ctx context.Context, b Backend, body CreateKeyRequest) (*keyO
 		Tags:        create.Tags,
 		Reusable:    create.Reusable,
 		Ephemeral:   create.Ephemeral,
+		Preapproved: create.Preauthorized,
 		Expiration:  &expiration,
 		Description: body.Description,
 		ByToken:     isOAuth,
@@ -505,14 +520,20 @@ func createAuthKey(ctx context.Context, b Backend, body CreateKeyRequest) (*keyO
 
 // createOAuthClient creates an OAuth client (keyType:"client"). The client secret
 // is returned once, here.
-func createOAuthClient(ctx context.Context, b Backend, body CreateKeyRequest) (*keyOutput, error) {
+func createOAuthClient(
+	ctx context.Context,
+	b Backend,
+	body CreateKeyRequest,
+) (*keyOutput, error) {
 	err := requireKeyScope(ctx, scope.OAuthKeys)
 	if err != nil {
 		return nil, err
 	}
 
 	if len(body.Scopes) == 0 {
-		return nil, huma.Error400BadRequest("an OAuth client must declare at least one scope")
+		return nil, huma.Error400BadRequest(
+			"an OAuth client must declare at least one scope",
+		)
 	}
 
 	// Tailscale: tags are mandatory when the scopes include devices:core or
@@ -537,11 +558,17 @@ func createOAuthClient(ctx context.Context, b Backend, body CreateKeyRequest) (*
 		}
 
 		if len(refused) > 0 {
-			return nil, huma.Error403Forbidden(fmt.Sprintf("actor cannot set scopes: %v", refused))
+			return nil, huma.Error403Forbidden(
+				fmt.Sprintf("actor cannot set scopes: %v", refused),
+			)
 		}
 	}
 
-	c := db.NewOAuthClient{Scopes: body.Scopes, Tags: body.Tags, Description: body.Description}
+	c := db.NewOAuthClient{
+		Scopes:      body.Scopes,
+		Tags:        body.Tags,
+		Description: body.Description,
+	}
 
 	if uid, ok := ownerUser(ctx); ok {
 		c.CreatedBy = &uid
@@ -551,23 +578,26 @@ func createOAuthClient(ctx context.Context, b Backend, body CreateKeyRequest) (*
 	// policy write, so the client is stored under the policy that allowed it.
 	var refused error
 
-	stored, secret, err := b.State.CreateOAuthClientIf(c, func(pol state.TagPolicy) error {
-		refused = undefinedTagsRefused(pol, body.Tags)
-		if refused != nil {
-			return refused
-		}
-
-		// A tagged token may still create an untagged "all" client, whose
-		// tokens then take any tag: Tailscale allows it (probe-U U1a,
-		// U1h-U1j).
-		if tokenTags, isOAuth := principalTags(ctx); isOAuth {
-			if unowned := unownedTags(pol, body.Tags, tokenTags); len(unowned) > 0 {
-				refused = tagsRefused("", unowned)
+	stored, secret, err := b.State.CreateOAuthClientIf(
+		c,
+		func(pol state.TagPolicy) error {
+			refused = undefinedTagsRefused(pol, body.Tags)
+			if refused != nil {
+				return refused
 			}
-		}
 
-		return refused
-	})
+			// A tagged token may still create an untagged "all" client, whose
+			// tokens then take any tag: Tailscale allows it (probe-U U1a,
+			// U1h-U1j).
+			if tokenTags, isOAuth := principalTags(ctx); isOAuth {
+				if unowned := unownedTags(pol, body.Tags, tokenTags); len(unowned) > 0 {
+					refused = tagsRefused("", unowned)
+				}
+			}
+
+			return refused
+		},
+	)
 
 	switch {
 	case refused != nil:
@@ -576,7 +606,9 @@ func createOAuthClient(ctx context.Context, b Backend, body CreateKeyRequest) (*
 		return nil, mapError("creating oauth client", err)
 	}
 
-	return &keyOutput{Body: oauthClientToKey(db.OAuthClientFromCredential(stored), secret)}, nil
+	return &keyOutput{
+		Body: oauthClientToKey(db.OAuthClientFromCredential(stored), secret),
+	}, nil
 }
 
 // findKeyByID looks up a stored pre-auth key by its (stringified) id with a
@@ -597,9 +629,7 @@ func findKeyByID(b Backend, rawID string) (*types.PreAuthKey, error) {
 }
 
 // keyFromNew builds the create response from the freshly created key. The
-// plaintext secret is returned only here. preauthorized is reported true to
-// match keyFromStored: Headscale always authorizes pre-auth-key nodes, so the
-// create and read paths must agree or the Terraform provider sees a diff.
+// plaintext secret is returned only here.
 func keyFromNew(pak *types.PreAuthKeyNew, req CreateKeyRequest) Key {
 	var create KeyDeviceCreateCapabilities
 	if req.Capabilities != nil {
@@ -615,7 +645,7 @@ func keyFromNew(pak *types.PreAuthKeyNew, req CreateKeyRequest) Key {
 		Capabilities: capabilities(
 			create.Reusable,
 			create.Ephemeral,
-			true,
+			pak.Preapproved,
 			pak.Tags,
 		),
 		Tags: pak.Tags,
@@ -635,18 +665,21 @@ func keyFromNew(pak *types.PreAuthKeyNew, req CreateKeyRequest) Key {
 }
 
 // keyFromStored builds the get/list response from a stored key. The secret is
-// never returned here. preauthorized is reported true: Headscale has no separate
-// device-approval step, so every pre-auth key authorizes its nodes. Reporting it
-// stably keeps the Terraform provider from seeing a forced-replacement diff.
+// never returned here.
 func keyFromStored(pak *types.PreAuthKey) Key {
 	key := Key{
-		ID:           pak.StringID(),
-		KeyType:      keyTypeAuth,
-		Description:  pak.Description,
-		Created:      timeOrZero(pak.CreatedAt),
-		Invalid:      pak.Validate() != nil,
-		Capabilities: capabilities(pak.Reusable, pak.Ephemeral, true, pak.Tags),
-		Tags:         pak.Tags,
+		ID:          pak.StringID(),
+		KeyType:     keyTypeAuth,
+		Description: pak.Description,
+		Created:     timeOrZero(pak.CreatedAt),
+		Invalid:     pak.Validate() != nil,
+		Capabilities: capabilities(
+			pak.Reusable,
+			pak.Ephemeral,
+			pak.Preapproved,
+			pak.Tags,
+		),
+		Tags: pak.Tags,
 	}
 
 	if pak.Expiration != nil {

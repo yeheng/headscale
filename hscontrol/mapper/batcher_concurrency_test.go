@@ -41,7 +41,10 @@ type lightweightBatcher struct {
 // Each node gets a buffered channel of bufferSize. The batcher's worker loop
 // is NOT started (no doWork), so addToBatch/processBatchedChanges can be tested
 // in isolation. Use startWorkers() if you need the full loop.
-func setupLightweightBatcher(t *testing.T, nodeCount, bufferSize int) *lightweightBatcher {
+func setupLightweightBatcher(
+	t *testing.T,
+	nodeCount, bufferSize int,
+) *lightweightBatcher {
 	t.Helper()
 
 	b := &Batcher{
@@ -54,7 +57,8 @@ func setupLightweightBatcher(t *testing.T, nodeCount, bufferSize int) *lightweig
 
 	channels := make(map[types.NodeID]chan *tailcfg.MapResponse, nodeCount)
 	for i := 1; i <= nodeCount; i++ {
-		id := types.NodeID(i)                  //nolint:gosec // test with small controlled values
+		//nolint:gosec // test with small controlled values
+		id := types.NodeID(i)
 		mc := newMultiChannelNodeConn(id, nil) // nil mapper is fine for channel tests
 		ch := make(chan *tailcfg.MapResponse, bufferSize)
 		entry := &connectionEntry{
@@ -161,7 +165,12 @@ func runConcurrently(t *testing.T, n int, fn func(i int)) int {
 
 // runConcurrentlyWithTimeout is like runConcurrently but fails if not done
 // within timeout (deadlock detection).
-func runConcurrentlyWithTimeout(t *testing.T, n int, timeout time.Duration, fn func(i int)) int {
+func runConcurrentlyWithTimeout(
+	t *testing.T,
+	n int,
+	timeout time.Duration,
+	fn func(i int),
+) int {
 	t.Helper()
 
 	done := make(chan int, 1)
@@ -174,7 +183,12 @@ func runConcurrentlyWithTimeout(t *testing.T, n int, timeout time.Duration, fn f
 	case panics := <-done:
 		return panics
 	case <-time.After(timeout):
-		t.Fatalf("deadlock detected: %d goroutines did not complete within %v", n, timeout)
+		t.Fatalf(
+			"deadlock detected: %d goroutines did not complete within %v",
+			n,
+			timeout,
+		)
+
 		return -1
 	}
 }
@@ -217,12 +231,21 @@ func TestAddToBatch_ConcurrentTargeted_NoDataLoss(t *testing.T) {
 	// changes. The Load→append→Store race causes data loss: typically
 	// 30-50% of changes are silently dropped.
 	got := countPatches(getPendingForNode(lb.b, targetNode))
-	t.Logf("targeted patches: expected=%d, got=%d (lost=%d)",
-		goroutines, got, goroutines-got)
+	t.Logf(
+		"targeted patches: expected=%d, got=%d (lost=%d)",
+		goroutines,
+		got,
+		goroutines-got,
+	)
 
-	assert.Equal(t, goroutines, got,
+	assert.Equal(
+		t,
+		goroutines,
+		got,
 		"addToBatch lost %d/%d targeted patches under concurrent access",
-		goroutines-got, goroutines)
+		goroutines-got,
+		goroutines,
+	)
 }
 
 // countPatches counts the peer patches in changes, which pending folds into
@@ -253,8 +276,11 @@ func TestAddToBatch_ConcurrentBroadcast(t *testing.T) {
 	// Each node should have received some DERP changes
 	nodesWithPending := countNodesPending(lb.b)
 	t.Logf("nodes with pending changes: %d/%d", nodesWithPending, 50)
-	assert.Positive(t, nodesWithPending,
-		"at least some nodes should have pending changes after broadcast")
+	assert.Positive(
+		t,
+		nodesWithPending,
+		"at least some nodes should have pending changes after broadcast",
+	)
 }
 
 func TestAddToBatchDifferential(t *testing.T) {
@@ -281,18 +307,40 @@ func TestAddToBatchDifferential(t *testing.T) {
 		name    string
 		changes []change.Change
 	}{
-		{"empty", nil},
-		{"mixed", []change.Change{
-			change.NodeOnline(2), change.SelfUpdate(1), endpoint,
-			change.SelfUpdate(88), ping, change.NodeOnline(2),
-		}},
-		{"repeated_kinds", []change.Change{
-			change.NodeOnline(2), change.NodeOffline(2, time.Time{}), change.NodeOnline(2),
-			change.PeersChanged("several peers", 3, 1),
-		}},
-		{"deletion", []change.Change{
-			change.NodeRemoved(4, 1)[1], change.SelfUpdate(4), change.PeersRemoved(3),
-		}},
+		{
+			"empty",
+			nil,
+		},
+		{
+			"mixed",
+			[]change.Change{
+				change.NodeOnline(2),
+				change.SelfUpdate(1),
+				endpoint,
+				change.SelfUpdate(88),
+				ping,
+				change.NodeOnline(2),
+			},
+		},
+		{
+			"repeated_kinds",
+			[]change.Change{
+				change.NodeOnline(
+					2,
+				),
+				change.NodeOffline(2, time.Time{}),
+				change.NodeOnline(2),
+				change.PeersChanged("several peers", 3, 1),
+			},
+		},
+		{
+			"deletion",
+			[]change.Change{
+				change.NodeRemoved(4, 1)[1],
+				change.SelfUpdate(4),
+				change.PeersRemoved(3),
+			},
+		},
 		{
 			"full_with_pings",
 			[]change.Change{
@@ -308,8 +356,14 @@ func TestAddToBatchDifferential(t *testing.T) {
 				change.NodeOnline(3),
 			},
 		},
-		{"repeated_full", []change.Change{change.FullUpdate(), change.FullUpdate()}},
-		{"after_full", []change.Change{endpoint, change.SelfUpdate(1), ping}},
+		{
+			"repeated_full",
+			[]change.Change{change.FullUpdate(), change.FullUpdate()},
+		},
+		{
+			"after_full",
+			[]change.Change{endpoint, change.SelfUpdate(1), ping},
+		},
 	}
 
 	for _, stage := range stages {
@@ -327,25 +381,39 @@ func TestAddToBatchDifferential(t *testing.T) {
 					continue
 				}
 
-				assert.Equal(t, getPendingForNode(baseline.b, id),
-					getPendingForNode(candidate.b, id), "node %d", id)
+				assert.Equal(
+					t,
+					getPendingForNode(baseline.b, id),
+					getPendingForNode(candidate.b, id),
+					"node %d",
+					id,
+				)
 			}
 
 			assert.Equal(t, baseline.b.totalNodes.Load(), candidate.b.totalNodes.Load())
 			assert.Equal(t, stopped[0].Load(), stopped[1].Load())
 
 			if stage.name == "mixed" {
-				assert.Equal(t, []change.Change{
-					change.SelfUpdate(
-						1,
-					),
-					change.NodeOnline(2),
-					endpoint,
-					change.NodeOnline(2),
-				}, getPendingForNode(candidate.b, 1))
-				assert.Equal(t, []change.Change{
-					change.NodeOnline(2), endpoint, change.NodeOnline(2),
-				}, getPendingForNode(candidate.b, 3), "disconnected recipient retains broadcasts")
+				assert.Equal(
+					t,
+					[]change.Change{
+						change.SelfUpdate(
+							1,
+						),
+						change.NodeOnline(2),
+						endpoint,
+						change.NodeOnline(2),
+					},
+					getPendingForNode(candidate.b, 1),
+				)
+				assert.Equal(
+					t,
+					[]change.Change{
+						change.NodeOnline(2), endpoint, change.NodeOnline(2),
+					},
+					getPendingForNode(candidate.b, 3),
+					"disconnected recipient retains broadcasts",
+				)
 			}
 		})
 	}
@@ -359,7 +427,10 @@ func TestAddToBatchRecipientStorage(t *testing.T) {
 			lb := setupLightweightBatcher(t, 2, 1)
 			t.Cleanup(lb.cleanup)
 
-			incoming := []change.Change{change.NodeOnline(1), change.NodeOffline(1, time.Time{})}
+			incoming := []change.Change{
+				change.NodeOnline(1),
+				change.NodeOffline(1, time.Time{}),
+			}
 			impl.add(lb.b, incoming...)
 			incoming[0] = change.FullUpdate()
 
@@ -390,7 +461,8 @@ func TestAddToBatch_FullUpdateOverrides(t *testing.T) {
 			Reason:     "pre-existing",
 			TargetNode: types.NodeID(i), //nolint:gosec // test with small values
 			PeerPatches: []*tailcfg.PeerChange{
-				{NodeID: tailcfg.NodeID(100 + i)}, //nolint:gosec // test with small values
+				//nolint:gosec // test with small values
+				{NodeID: tailcfg.NodeID(100 + i)},
 			},
 		})
 	}
@@ -401,7 +473,13 @@ func TestAddToBatch_FullUpdateOverrides(t *testing.T) {
 	// Every node should have exactly one pending change (the FullUpdate)
 	lb.b.nodes.Range(func(id types.NodeID, _ *multiChannelNodeConn) bool {
 		pending := getPendingForNode(lb.b, id)
-		require.Len(t, pending, 1, "node %d should have exactly 1 pending (FullUpdate)", id)
+		require.Len(
+			t,
+			pending,
+			1,
+			"node %d should have exactly 1 pending (FullUpdate)",
+			id,
+		)
 		assert.True(t, pending[0].IsFull(), "pending change should be a full update")
 
 		return true
@@ -479,10 +557,23 @@ func TestAddToBatch_ConcurrentPingAndFullUpdate_NoPingLoss(t *testing.T) {
 
 		for _, c := range pending[1:] {
 			require.NotNil(t, c.PingRequest, "node %d: only pings follow the full", id)
-			assert.Equal(t, change.PingNode(id, c.PingRequest), c, "node %d: ping-only", id)
+			assert.Equal(
+				t,
+				change.PingNode(id, c.PingRequest),
+				c,
+				"node %d: ping-only",
+				id,
+			)
 
 			prev, dup := seen[c.PingRequest.URL]
-			assert.False(t, dup, "%s pending on node %d and %d", c.PingRequest.URL, prev, id)
+			assert.False(
+				t,
+				dup,
+				"%s pending on node %d and %d",
+				c.PingRequest.URL,
+				prev,
+				id,
+			)
 
 			seen[c.PingRequest.URL] = id
 		}
@@ -542,12 +633,15 @@ func TestProcessBatchedChanges_QueuesWork(t *testing.T) {
 	lb.b.processBatchedChanges()
 
 	// Pending should be cleared
-	assert.Equal(t, 0, countNodesPending(lb.b),
-		"all pending changes should be cleared after processing")
+	assert.Equal(
+		t,
+		0,
+		countNodesPending(lb.b),
+		"all pending changes should be cleared after processing",
+	)
 
 	// Work items should be on the work channel
-	assert.Len(t, lb.b.workCh, 3,
-		"3 work items should be queued")
+	assert.Len(t, lb.b.workCh, 3, "3 work items should be queued")
 }
 
 // TestProcessBatchedChanges_ConcurrentAdd_NoDataLoss verifies that concurrent
@@ -623,14 +717,27 @@ func TestProcessBatchedChanges_ConcurrentAdd_NoDataLoss(t *testing.T) {
 	total := queuedChanges + remaining
 	added := int(addedCount.Load())
 
-	t.Logf("added=%d, queued_changes=%d (in %d work items), still_pending=%d, total_accounted=%d, lost=%d",
-		added, queuedChanges, workItems, remaining, total, added-total)
+	t.Logf(
+		"added=%d, queued_changes=%d (in %d work items), still_pending=%d, total_accounted=%d, lost=%d",
+		added,
+		queuedChanges,
+		workItems,
+		remaining,
+		total,
+		added-total,
+	)
 
 	// Every added change must either be in the work queue or still pending.
-	assert.Equal(t, added, total,
+	assert.Equal(
+		t,
+		added,
+		total,
 		"processBatchedChanges has %d inconsistent changes (%d added vs %d accounted) "+
 			"under concurrent access",
-		total-added, added, total)
+		total-added,
+		added,
+		total,
+	)
 }
 
 // TestProcessBatchedChanges_EmptyPending verifies processBatchedChanges
@@ -641,8 +748,11 @@ func TestProcessBatchedChanges_EmptyPending(t *testing.T) {
 
 	lb.b.processBatchedChanges()
 
-	assert.Empty(t, lb.b.workCh,
-		"no work should be queued when there are no pending changes")
+	assert.Empty(
+		t,
+		lb.b.workCh,
+		"no work should be queued when there are no pending changes",
+	)
 }
 
 // TestProcessBatchedChanges_BundlesChangesPerNode verifies that multiple
@@ -668,8 +778,7 @@ func TestProcessBatchedChanges_BundlesChangesPerNode(t *testing.T) {
 
 	// Should produce exactly 2 work items: one per node with pending changes.
 	// Node 3 had no pending changes, so no work item for it.
-	assert.Len(t, lb.b.workCh, 2,
-		"should produce one work item per node, not per change")
+	assert.Len(t, lb.b.workCh, 2, "should produce one work item per node, not per change")
 
 	// Drain and verify the bundled changes are intact
 	totalChanges := 0
@@ -679,11 +788,9 @@ func TestProcessBatchedChanges_BundlesChangesPerNode(t *testing.T) {
 
 		totalChanges += len(w.changes)
 		if w.nodeID == types.NodeID(1) {
-			assert.Len(t, w.changes, 3,
-				"node 1's work item should contain all 3 changes")
+			assert.Len(t, w.changes, 3, "node 1's work item should contain all 3 changes")
 		} else {
-			assert.Len(t, w.changes, 1,
-				"node 2's work item should contain 1 change")
+			assert.Len(t, w.changes, 1, "node 2's work item should contain 1 change")
 		}
 	}
 
@@ -817,8 +924,11 @@ func TestCleanupOfflineNodes_KeepsActive(t *testing.T) {
 	lb.b.cleanupOfflineNodes()
 
 	_, exists := lb.b.nodes.Load(types.NodeID(3))
-	assert.True(t, exists,
-		"node 3 should NOT be cleaned up (still has active connections)")
+	assert.True(
+		t,
+		exists,
+		"node 3 should NOT be cleaned up (still has active connections)",
+	)
 }
 
 // ============================================================================
@@ -874,10 +984,14 @@ func TestBatcher_CloseMultipleTimes_DoubleClosePanic(t *testing.T) {
 		lb.b.Close()
 	})
 
-	assert.Zero(t, panics,
+	assert.Zero(
+		t,
+		panics,
 		"BUG #4: %d panics from concurrent Close() due to "+
 			"multiChannelNodeConn.close() lacking idempotency guard. "+
-			"Fix: add sync.Once or atomic.Bool to close()", panics)
+			"Fix: add sync.Once or atomic.Bool to close()",
+		panics,
+	)
 }
 
 // TestBatcher_MapResponseDuringShutdown verifies that MapResponseFromChange
@@ -913,8 +1027,11 @@ func TestBatcher_IsConnectedReflectsState(t *testing.T) {
 		mc.markDisconnected()
 	}
 
-	assert.False(t, lb.b.IsConnected(types.NodeID(3)),
-		"node 3 should not be connected after disconnection")
+	assert.False(
+		t,
+		lb.b.IsConnected(types.NodeID(3)),
+		"node 3 should not be connected after disconnection",
+	)
 
 	// Other nodes should still be connected
 	assert.True(t, lb.b.IsConnected(types.NodeID(1)))
@@ -986,8 +1103,11 @@ func TestBug3_CleanupOfflineNodes_TOCTOU(t *testing.T) {
 
 	// Verify node 3 has no active connections before we start.
 	if mc, ok := lb.b.nodes.Load(targetNode); ok {
-		require.False(t, mc.hasActiveConnections(),
-			"precondition: node 3 should have no active connections")
+		require.False(
+			t,
+			mc.hasActiveConnections(),
+			"precondition: node 3 should have no active connections",
+		)
 	}
 
 	// Simulate a reconnection that happens BEFORE cleanup's Compute() runs.
@@ -1017,11 +1137,14 @@ func TestBug3_CleanupOfflineNodes_TOCTOU(t *testing.T) {
 
 	// Node 3 MUST still exist because it has an active connection.
 	_, stillExists := lb.b.nodes.Load(targetNode)
-	assert.True(t, stillExists,
+	assert.True(
+		t,
+		stillExists,
 		"BUG #3: cleanupOfflineNodes deleted node %d despite it having an active "+
 			"connection. The Compute() fix should atomically check "+
 			"hasActiveConnections() and cancel the delete.",
-		targetNode)
+		targetNode,
+	)
 
 	// Also verify the concurrent case: cleanup and reconnection racing.
 	// Set up node 3 as offline again.
@@ -1109,8 +1232,11 @@ func TestBug5_WorkerPanicKillsWorkerPermanently(t *testing.T) {
 		select {
 		case res := <-resultCh:
 			// With nil guard, result should have nil mapResponse (no work done).
-			assert.Nil(t, res.mapResponse,
-				"sync work for nil node should return nil mapResponse")
+			assert.Nil(
+				t,
+				res.mapResponse,
+				"sync work for nil node should return nil mapResponse",
+			)
 		case <-time.After(2 * time.Second):
 			t.Fatal("timed out waiting for sync work result — worker may have panicked")
 		}
@@ -1134,8 +1260,12 @@ func TestBug5_WorkerPanicKillsWorkerPermanently(t *testing.T) {
 	validProcessed := afterValid - beforeValid
 	t.Logf("valid work processed after nil-node work: %d/5", validProcessed)
 
-	assert.Equal(t, int64(5), validProcessed,
-		"workers must remain functional after encountering nil node entries")
+	assert.Equal(
+		t,
+		int64(5),
+		validProcessed,
+		"workers must remain functional after encountering nil node entries",
+	)
 }
 
 // TestBug6_StartCalledMultipleTimes_GoroutineLeak exercises Bug #6:
@@ -1168,11 +1298,14 @@ func TestBug6_StartCalledMultipleTimes_GoroutineLeak(t *testing.T) {
 	lb.b.Close()
 
 	// Second Start() should NOT have created new goroutines
-	assert.Zero(t, extra,
+	assert.Zero(
+		t,
+		extra,
 		"BUG #6: repeated Start() calls leaked %d goroutines. "+
 			"Start() has no idempotency guard, each call spawns new goroutines. "+
 			"Fix: add sync.Once or atomic.Bool to prevent multiple Start() calls",
-		extra)
+		extra,
+	)
 }
 
 // TestBug7_CleanupOfflineNodes_PendingChangesCleanedStructurally verifies that
@@ -1217,8 +1350,11 @@ func TestBug7_CleanupOfflineNodes_PendingChangesCleanedStructurally(t *testing.T
 	// Pending changes are structurally gone because the node was deleted.
 	// getPendingForNode returns nil for non-existent nodes.
 	pendingAfter := getPendingForNode(lb.b, targetNode)
-	assert.Empty(t, pendingAfter,
-		"pending changes should be gone after node deletion (structural fix)")
+	assert.Empty(
+		t,
+		pendingAfter,
+		"pending changes should be gone after node deletion (structural fix)",
+	)
 }
 
 // TestBug8_SerialTimeoutUnderWriteLock exercises Bug #8 (performance):
@@ -1253,7 +1389,8 @@ func TestBug8_SerialTimeoutUnderWriteLock(t *testing.T) {
 
 	go func() {
 		// Give send() a moment to start (it will be in the unlocked send window)
-		time.Sleep(20 * time.Millisecond) //nolint:forbidigo // concurrency test coordination
+		//nolint:forbidigo // concurrency test coordination
+		time.Sleep(20 * time.Millisecond)
 
 		// Try to acquire the write lock. It should succeed quickly because
 		// the lock is only held briefly for the snapshot and cleanup.
@@ -1271,16 +1408,24 @@ func TestBug8_SerialTimeoutUnderWriteLock(t *testing.T) {
 	_ = mc.send(testMapResponse())
 
 	lockWait := <-lockAcquired
-	t.Logf("lock acquisition during send() with %d stale connections waited %v",
-		staleCount, lockWait)
+	t.Logf(
+		"lock acquisition during send() with %d stale connections waited %v",
+		staleCount,
+		lockWait,
+	)
 
 	// The lock wait should be very short (<50ms) since the lock is released
 	// before sending. With the old code it would be ~230ms (250ms - 20ms sleep).
-	assert.Less(t, lockWait, 50*time.Millisecond,
+	assert.Less(
+		t,
+		lockWait,
+		50*time.Millisecond,
 		"mutex was held for %v during send() with %d stale connections; "+
 			"lock should be released before sending to allow "+
 			"concurrent addConnection/removeConnection calls",
-		lockWait, staleCount)
+		lockWait,
+		staleCount,
+	)
 }
 
 // TestBug1_BroadcastNoDataLoss verifies that concurrent broadcast addToBatch
@@ -1320,12 +1465,20 @@ func TestBug1_BroadcastNoDataLoss(t *testing.T) {
 		return true
 	})
 
-	t.Logf("broadcast data loss: %d total changes lost across %d/%d nodes",
-		totalLost, nodesWithLoss, 100)
+	t.Logf(
+		"broadcast data loss: %d total changes lost across %d/%d nodes",
+		totalLost,
+		nodesWithLoss,
+		100,
+	)
 
-	assert.Zero(t, totalLost,
+	assert.Zero(
+		t,
+		totalLost,
 		"broadcast lost %d changes across %d nodes under concurrent access",
-		totalLost, nodesWithLoss)
+		totalLost,
+		nodesWithLoss,
+	)
 }
 
 // ============================================================================
@@ -1344,22 +1497,35 @@ func TestScale1000_AddToBatch_Broadcast(t *testing.T) {
 
 	const concurrentBroadcasts = 100
 
-	panics := runConcurrentlyWithTimeout(t, concurrentBroadcasts, 30*time.Second, func(_ int) {
-		lb.b.addToBatch(change.DERPMap())
-	})
+	panics := runConcurrentlyWithTimeout(
+		t,
+		concurrentBroadcasts,
+		30*time.Second,
+		func(_ int) {
+			lb.b.addToBatch(change.DERPMap())
+		},
+	)
 
 	assert.Zero(t, panics, "no panics expected")
 
 	nodesWithPending := countNodesPending(lb.b)
 	totalPending := countTotalPending(lb.b)
 
-	t.Logf("1000-node broadcast: %d/%d nodes have pending, %d total pending items",
-		nodesWithPending, 1000, totalPending)
+	t.Logf(
+		"1000-node broadcast: %d/%d nodes have pending, %d total pending items",
+		nodesWithPending,
+		1000,
+		totalPending,
+	)
 
 	// All 1000 nodes should have at least some pending changes
 	// (may lose some due to Bug #1 race, but should have most)
-	assert.GreaterOrEqual(t, nodesWithPending, 900,
-		"at least 90%% of nodes should have pending changes")
+	assert.GreaterOrEqual(
+		t,
+		nodesWithPending,
+		900,
+		"at least 90%% of nodes should have pending changes",
+	)
 }
 
 // TestScale1000_ProcessBatchedWithConcurrentAdd tests processBatchedChanges
@@ -1391,7 +1557,8 @@ func TestScale1000_ProcessBatchedWithConcurrentAdd(t *testing.T) {
 	wg.Go(func() {
 		for range 50 {
 			lb.b.processBatchedChanges()
-			time.Sleep(1 * time.Millisecond) //nolint:forbidigo // concurrency test coordination
+			//nolint:forbidigo // concurrency test coordination
+			time.Sleep(1 * time.Millisecond)
 		}
 	})
 
@@ -1491,11 +1658,20 @@ func TestScale1000_MultiChannelBroadcast(t *testing.T) {
 
 	elapsed := time.Since(start)
 
-	t.Logf("broadcast to %d nodes: %d success, %d failures, took %v",
-		nodeCount, successCount.Load(), failCount.Load(), elapsed)
+	t.Logf(
+		"broadcast to %d nodes: %d success, %d failures, took %v",
+		nodeCount,
+		successCount.Load(),
+		failCount.Load(),
+		elapsed,
+	)
 
-	assert.Equal(t, int64(nodeCount), successCount.Load(),
-		"all nodes should receive broadcast successfully")
+	assert.Equal(
+		t,
+		int64(nodeCount),
+		successCount.Load(),
+		"all nodes should receive broadcast successfully",
+	)
 	assert.Zero(t, failCount.Load(), "no broadcast failures expected")
 
 	// Verify at least some channels received data
@@ -1611,8 +1787,12 @@ func TestScale1000_ConnectionChurn(t *testing.T) {
 	}
 
 	t.Logf("stable nodes still connected: %d/900", stableConnected)
-	assert.Equal(t, 900, stableConnected,
-		"all stable nodes should retain their connections during churn")
+	assert.Equal(
+		t,
+		900,
+		stableConnected,
+		"all stable nodes should retain their connections during churn",
+	)
 }
 
 // TestScale1000_ConcurrentAddRemove tests concurrent AddNode-like and
@@ -1719,8 +1899,11 @@ func TestScale1000_IsConnectedConsistency(t *testing.T) {
 		t.Fatal("deadlock in IsConnected consistency test")
 	}
 
-	assert.Zero(t, panics.Load(),
-		"IsConnected should not panic under concurrent modification")
+	assert.Zero(
+		t,
+		panics.Load(),
+		"IsConnected should not panic under concurrent modification",
+	)
 }
 
 // TestScale1000_BroadcastDuringNodeChurn tests that broadcast addToBatch
@@ -1804,8 +1987,7 @@ func TestScale1000_BroadcastDuringNodeChurn(t *testing.T) {
 		t.Fatal("deadlock in broadcast during node churn")
 	}
 
-	assert.Zero(t, panics.Load(),
-		"broadcast during node churn should not panic")
+	assert.Zero(t, panics.Load(), "broadcast during node churn should not panic")
 }
 
 // TestScale1000_WorkChannelSaturation tests that the work channel doesn't
@@ -1897,14 +2079,23 @@ func TestScale1000_FullUpdate_AllNodesGetPending(t *testing.T) {
 	lb.b.addToBatch(change.FullUpdate())
 
 	nodesWithPending := countNodesPending(lb.b)
-	assert.Equal(t, 1000, nodesWithPending,
-		"FullUpdate should create pending entries for all 1000 nodes")
+	assert.Equal(
+		t,
+		1000,
+		nodesWithPending,
+		"FullUpdate should create pending entries for all 1000 nodes",
+	)
 
 	// Verify each node has exactly one full update pending
 	lb.b.nodes.Range(func(id types.NodeID, _ *multiChannelNodeConn) bool {
 		pending := getPendingForNode(lb.b, id)
 		require.Len(t, pending, 1, "node %d should have 1 pending change", id)
-		assert.True(t, pending[0].IsFull(), "pending change for node %d should be full", id)
+		assert.True(
+			t,
+			pending[0].IsFull(),
+			"pending change for node %d should be full",
+			id,
+		)
 
 		return true
 	})
@@ -1951,7 +2142,8 @@ func TestScale1000_AllToAll_FullPipeline(t *testing.T) {
 		}
 		// Yield periodically to avoid overwhelming the work queue
 		if i%50 == 49 {
-			time.Sleep(10 * time.Millisecond) //nolint:forbidigo // concurrency test coordination
+			//nolint:forbidigo // concurrency test coordination
+			time.Sleep(10 * time.Millisecond)
 		}
 	}
 
@@ -1972,9 +2164,15 @@ func TestScale1000_AllToAll_FullPipeline(t *testing.T) {
 			}
 		}
 
-		assert.Equal(c, len(allNodes), convergedCount,
+		assert.Equal(
+			c,
+			len(allNodes),
+			convergedCount,
 			"all nodes should see %d peers (converged: %d/%d)",
-			expectedPeers, convergedCount, len(allNodes))
+			expectedPeers,
+			convergedCount,
+			len(allNodes),
+		)
 	}, 5*time.Minute, 5*time.Second, "waiting for 1000-node convergence")
 
 	// Final statistics
@@ -1995,9 +2193,19 @@ func TestScale1000_AllToAll_FullPipeline(t *testing.T) {
 		}
 	}
 
-	t.Logf("1000-node pipeline: total_updates=%d, min_peers=%d, max_peers=%d, expected=%d",
-		totalUpdates, minPeers, maxPeers, expectedPeers)
+	t.Logf(
+		"1000-node pipeline: total_updates=%d, min_peers=%d, max_peers=%d, expected=%d",
+		totalUpdates,
+		minPeers,
+		maxPeers,
+		expectedPeers,
+	)
 
-	assert.GreaterOrEqual(t, minPeers, expectedPeers,
-		"all nodes should have seen at least %d peers", expectedPeers)
+	assert.GreaterOrEqual(
+		t,
+		minPeers,
+		expectedPeers,
+		"all nodes should have seen at least %d peers",
+		expectedPeers,
+	)
 }

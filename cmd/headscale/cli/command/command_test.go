@@ -423,7 +423,9 @@ func TestJSONIsTheAnswer(t *testing.T) {
 			line:   "remove",
 			stdout: "removed\n",
 		},
-		{line: "remove -o json"},
+		{
+			line: "remove -o json",
+		},
 	} {
 		t.Run(tt.line+tt.commit, func(t *testing.T) {
 			t.Parallel()
@@ -800,7 +802,11 @@ func TestRetry(t *testing.T) {
 			"Rename web0? [y/N] Node 12 (web0) changed while you decided.\nRename web2? [y/N] ",
 			stderr,
 		)
-		require.Equal(t, "renamed web2 to web2\n", stdout)
+		require.Equal(
+			t,
+			"renamed web2 to web2\n",
+			stdout,
+		)
 		require.Equal(
 			t,
 			[]string{
@@ -1257,8 +1263,16 @@ func TestQuestionFromTheServer(t *testing.T) {
 				),
 				stderr,
 			)
-			require.Equal(t, tt.stdout, stdout)
-			require.Equal(t, tt.seen, s.seen)
+			require.Equal(
+				t,
+				tt.stdout,
+				stdout,
+			)
+			require.Equal(
+				t,
+				tt.seen,
+				s.seen,
+			)
 		})
 	}
 
@@ -1504,7 +1518,12 @@ func TestOwnGuardIsNotTriedAgain(t *testing.T) {
 		seen,
 		"no second read, no second write",
 	)
-	require.Equal(t, "theirs-1", doc, "the other admin's write is kept")
+	require.Equal(
+		t,
+		"theirs-1",
+		doc,
+		"the other admin's write is kept",
+	)
 }
 
 // TestAbout: a problem of the server gets what the command knows of it. A
@@ -1541,7 +1560,7 @@ func TestAbout(t *testing.T) {
 	}{
 		{"a target that is gone has the name read", problem(clientv0.ProblemCodeNotFound, clientv0.ProblemObject{Kind: "node", Id: "12"}), in{Node: node}, "Node 12 (mynode) no longer exists."},
 		{"another object keeps no name", problem(clientv0.ProblemCodeNotFound, clientv0.ProblemObject{Kind: "node", Id: "13"}), in{Node: node}, "Node 13 no longer exists."},
-		{"the expiry sent", problem(clientv0.ProblemCodeExpiryInPast, clientv0.ProblemObject{}), in{Node: node, Expiry: cmdline.Some(e)}, "2024-01-01 00:00 UTC is in the past.\nTo expire the node now: headscale nodes expire 12"},
+		{"the expiry sent", problem(clientv0.ProblemCodeExpiryInPast, clientv0.ProblemObject{}), in{Node: node, Expiry: cmdline.Some(e)}, "the expiry, 1054d ago (2024-01-01 00:00 UTC), is in the past.\nTo expire the node now: headscale nodes expire 12"},
 		{"no expiry sent", problem(clientv0.ProblemCodeExpiryInPast, clientv0.ProblemObject{}), in{Node: node}, "the expiry is in the past."},
 		{"not a problem", errBroken, in{Node: node}, errBroken.Error()},
 	} {
@@ -1557,6 +1576,7 @@ func TestAbout(t *testing.T) {
 			lib.Object{Kind: "node", ID: tt.in.Node.Id, Name: tt.in.Node.Name},
 			"",
 			expiry,
+			now,
 		)
 		require.Equal(t, tt.want, sentence(tt.err), tt.name)
 	}
@@ -1585,7 +1605,11 @@ func TestRunTurnsTheServerLogOff(t *testing.T) {
 		0,
 		Run(tree, []string{"get"}, Env{Stdout: io.Discard, Stderr: io.Discard}),
 	)
-	require.Equal(t, zerolog.Disabled, zerolog.GlobalLevel())
+	require.Equal(
+		t,
+		zerolog.Disabled,
+		zerolog.GlobalLevel(),
+	)
 }
 
 // TestWithheld: a run that took a secret typed whole never writes it, raw
@@ -1699,7 +1723,9 @@ func TestDoors(t *testing.T) {
 		})
 	}
 
-	tree, err := Build("prog", "A program",
+	tree, err := Build(
+		"prog",
+		"A program",
 		text("failed", Failed(errBroken)),
 		text("failed-nil", Failed(nil)),
 		text("coded-failed", Failed(ExitCode(3, errBroken))),

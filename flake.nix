@@ -67,6 +67,9 @@
         pkgs = nixpkgs.legacyPackages.${system};
         headscale = callApp pkgs;
         devTools = kn.goDevTools common;
+        golangci-lint = pkgs.callPackage ./nix/golangci-lint.nix {
+          inherit (devTools) golangci-lint;
+        };
         buildDeps = with pkgs; [
           git
           devTools.go
@@ -76,7 +79,7 @@
           with pkgs;
           buildDeps
           ++ [
-            devTools.golangci-lint
+            golangci-lint
             devTools.gofumpt
             devTools.gopls
             devTools.gotools
@@ -218,9 +221,9 @@
             }
           );
 
-          # Full-tree golangci-lint (gofumpt, gci, etc.), built with the
-          # pinned Go.
-          golangci-lint = kn.goLint common;
+          # Full-tree golangci-lint (gofumpt, gci, wrapform, etc.), built
+          # with the pinned Go.
+          golangci-lint = kn.goLint (common // { golangciLint = golangci-lint; });
 
           # nixfmt + prettier, excluding generated output. goFmt = "off":
           # Go formatting (gofumpt, gci) is enforced by the golangci-lint
@@ -388,17 +391,25 @@
       {
         # `nix develop`
         devShells.default = pkgs.mkShell {
-          buildInputs = devDeps ++ [
-            (pkgs.writeShellScriptBin "nix-vendor-sri" ''
-              set -eu
-              exec go run ./cmd/vendorhash update "$@"
-            '')
+          # Keep VM and debugger downloads out of ordinary development shells.
+          buildInputs =
+            devDeps
+            ++ pkgs.lib.optional (system == "x86_64-linux") (
+              pkgs.writeShellScriptBin "rewind" ''
+                exec nix run "$(git rev-parse --show-toplevel)#rewind" -- "$@"
+              ''
+            )
+            ++ [
+              (pkgs.writeShellScriptBin "nix-vendor-sri" ''
+                set -eu
+                exec go run ./cmd/vendorhash update "$@"
+              '')
 
-            (pkgs.writeShellScriptBin "go-mod-update-all" ''
-              cat go.mod | ${pkgs.ripgrep}/bin/rg "\t" | ${pkgs.ripgrep}/bin/rg -v '^\s*//' | ${pkgs.ripgrep}/bin/rg -v indirect | ${pkgs.gawk}/bin/awk '{print $1}' | ${pkgs.findutils}/bin/xargs go get -u
-              go mod tidy
-            '')
-          ];
+              (pkgs.writeShellScriptBin "go-mod-update-all" ''
+                cat go.mod | ${pkgs.ripgrep}/bin/rg "\t" | ${pkgs.ripgrep}/bin/rg -v '^\s*//' | ${pkgs.ripgrep}/bin/rg -v indirect | ${pkgs.gawk}/bin/awk '{print $1}' | ${pkgs.findutils}/bin/xargs go get -u
+                go mod tidy
+              '')
+            ];
 
           shellHook = ''
             export PATH="$PWD/result/bin:$PATH"
@@ -436,7 +447,14 @@
           inherit headscale;
           inherit headscale-docker;
           default = headscale;
-        };
+        }
+        // pkgs.lib.optionalAttrs (system == "x86_64-linux") (
+          import ./nix/rewind {
+            inherit pkgs;
+            inherit (inputs) rewind;
+            inherit (devTools) go;
+          }
+        );
 
         # `nix run`
         apps.headscale = flake-utils.lib.mkApp {

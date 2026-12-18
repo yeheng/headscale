@@ -8,6 +8,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/juanfont/headscale/hscontrol/db"
 	"github.com/juanfont/headscale/hscontrol/state"
 	"github.com/juanfont/headscale/hscontrol/util"
 	"github.com/rs/zerolog/log"
@@ -122,7 +123,11 @@ func embeddedNodeRegistered(st *state.State, stateStore ipn.StateStore, tag stri
 func mintEmbeddedKey(st *state.State, tag string) (string, error) {
 	exp := time.Now().Add(embeddedKeyTTL)
 
-	pak, err := st.CreatePreAuthKey(nil, false, false, &exp, []string{tag})
+	// Headscale's own node must not wait for an administrator.
+	_, pak, err := st.CreateAuthKeyIf(
+		db.NewPreAuthKey{Tags: []string{tag}, Expiration: &exp, Preapproved: true},
+		func(state.TagPolicy) error { return nil },
+	)
 	if err != nil {
 		return "", fmt.Errorf("minting key for %s: %w", tag, err)
 	}
@@ -145,7 +150,12 @@ func warnStaleEmbeddedNodes(st *state.State, hostname, tag string) {
 
 // keepEmbeddedNodeJoined re-joins the node when control forgets it, such as
 // after an admin deletes it. tsnet does not re-login on its own.
-func keepEmbeddedNodeJoined(ctx context.Context, st *state.State, ts *tsnet.Server, tag string) {
+func keepEmbeddedNodeJoined(
+	ctx context.Context,
+	st *state.State,
+	ts *tsnet.Server,
+	tag string,
+) {
 	lc, err := ts.LocalClient()
 	if err != nil {
 		log.Error().Err(err).Msg("embedded node: local client")
@@ -173,7 +183,12 @@ func keepEmbeddedNodeJoined(ctx context.Context, st *state.State, ts *tsnet.Serv
 	}
 }
 
-func watchEmbeddedNode(ctx context.Context, lc *local.Client, bo *backoff.Backoff, rejoin func() error) error {
+func watchEmbeddedNode(
+	ctx context.Context,
+	lc *local.Client,
+	bo *backoff.Backoff,
+	rejoin func() error,
+) error {
 	w, err := lc.WatchIPNBus(ctx, ipn.NotifyInitialState)
 	if err != nil {
 		return err

@@ -59,7 +59,7 @@ database:
 derp:
   urls: []
   paths: [{data}/derp.yaml]
-disable_check_updates: true
+check_updates: false
 log:
   level: error
 `)
@@ -143,7 +143,7 @@ var serveCases = []cliCase{
 		name:   "a syntax error is 78",
 		args:   "serve -c syntax.yaml",
 		code:   78,
-		stderr: "Error: loading config file syntax.yaml: Fatal config error: cannot parse config file syntax.yaml\n  why: yaml: line 2: did not find expected node content\n\n",
+		stderr: "Error: loading config file syntax.yaml: Fatal config error: cannot parse config file syntax.yaml\n  why: yaml: line 3: did not find expected node content\n\n",
 	},
 	{
 		name:   "a config file that does not exist is 1",
@@ -162,7 +162,7 @@ var serveCases = []cliCase{
 				os.WriteFile(
 					"unwritable.yaml",
 					[]byte(
-						validConfig+"disable_check_updates: true\nnoise:\n  private_key_path: config.yaml/noise.key\n",
+						validConfig+"check_updates: false\nnoise:\n  private_key_path: config.yaml/noise.key\n",
 					),
 					0o600,
 				),
@@ -189,11 +189,16 @@ var serveCases = []cliCase{
 // example does.
 func TestServe(t *testing.T) { //nolint:paralleltest // it changes the working directory
 	keepLog(t)
-	runCasesIn(t, map[string]string{
-		"bad.yaml":    validConfig + "bogus_key: 1\n",
-		"wrong.yaml":  "server_url: ftp://headscale.example.com\n",
-		"syntax.yaml": validConfig + "derp: [\n",
-	}, serveFiles, serveCases)
+	runCasesIn(
+		t,
+		map[string]string{
+			"bad.yaml":    validConfig + "bogus_key: 1\n",
+			"wrong.yaml":  "server_url: ftp://headscale.example.com\n",
+			"syntax.yaml": validConfig + "derp: [\n",
+		},
+		serveFiles,
+		serveCases,
+	)
 }
 
 // TestServeFindsItsConfig: without --config, serve searches; what it finds
@@ -351,7 +356,11 @@ func TestServeWarnsOnAConfigItCannotLoad(t *testing.T) {
 					stderr.String(),
 					"WRN unknown environment variable HEADSCALE_BOGUS\n",
 				)
-				require.Contains(t, stderr.String(), tt.err)
+				require.Contains(
+					t,
+					stderr.String(),
+					tt.err,
+				)
 				require.Less(
 					t,
 					strings.Index(stderr.String(), "WRN"),

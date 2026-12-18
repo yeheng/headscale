@@ -36,6 +36,14 @@ linters:
     - wrapcheck
     - wsl
   settings:
+    custom:
+      # Wraps golines leaves uneven: tools/wrapform, built into the
+      # golangci-lint of `nix develop` by nix/golangci-lint.nix.
+      wrapform:
+        type: module
+        description: lists, neighbour calls and call arguments wrap consistently
+        settings:
+          max-len: &width 90
     goconst:
       # Test fixtures repeat strings (IPs, tags, hostnames) by their
       # nature; extracting them obscures the test rather than helping.
@@ -105,11 +113,6 @@ linters:
       - legacy
       - std-error-handling
     rules:
-      # golines (formatters below) wraps only the packages that were written
-      # wrapped; the rest of the tree keeps its long lines.
-      - path-except: ^(cmd/headscale/cli|cmdline|client|hscontrol/api/headscale/v0|hscontrol/offline)/
-        linters:
-          - golines
       # Config key names repeat across the key tables, validation and error
       # reports until the config reshape gives each key one home.
       - path: hscontrol/(types/config|config/(keys|validate))\.go
@@ -130,7 +133,7 @@ linters:
 formatters:
   settings:
     golines:
-      max-len: 88
+      max-len: *width
       # tagalign owns struct tags; golines' tag reformatting fights it.
       reformat-tags: false
   enable:

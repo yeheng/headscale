@@ -9,6 +9,7 @@ import (
 	"github.com/danielgtaylor/huma/v2"
 	"github.com/juanfont/headscale/hscontrol/scope"
 	"github.com/juanfont/headscale/hscontrol/types"
+	"tailscale.com/types/views"
 )
 
 func init() {
@@ -66,32 +67,48 @@ type (
 func registerUsers(api huma.API, b Backend) {
 	usersTags := []string{"Users", tagTailscaleCompat}
 
-	huma.Register(api, requireScope(huma.Operation{
-		OperationID: "getUser",
-		Method:      http.MethodGet,
-		Path:        "/api/v2/users/{id}",
-		Summary:     "Get a user",
-		Tags:        usersTags,
-		Security:    security,
-		Errors:      []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound},
-	}, scope.UsersRead), func(ctx context.Context, in *userByIDInput) (*userOutput, error) {
+	huma.Register(api, requireScope(
+		huma.Operation{
+			OperationID: "getUser",
+			Method:      http.MethodGet,
+			Path:        "/api/v2/users/{id}",
+			Summary:     "Get a user",
+			Tags:        usersTags,
+			Security:    security,
+			Errors: []int{
+				http.StatusUnauthorized,
+				http.StatusForbidden,
+				http.StatusNotFound,
+			},
+		},
+		scope.UsersRead,
+	), func(ctx context.Context, in *userByIDInput) (*userOutput, error) {
 		view, err := lookupUser(b, in.UserID)
 		if err != nil {
 			return nil, err
 		}
 
-		return &userOutput{Body: userFromView(b, view)}, nil
+		return &userOutput{
+			Body: userFromView(view, b.State.ListNodesByUser(types.UserID(view.ID()))),
+		}, nil
 	})
 
-	huma.Register(api, requireScope(huma.Operation{
-		OperationID: "listUsers",
-		Method:      http.MethodGet,
-		Path:        "/api/v2/tailnet/{tailnet}/users",
-		Summary:     "List users",
-		Tags:        usersTags,
-		Security:    security,
-		Errors:      []int{http.StatusUnauthorized, http.StatusForbidden, http.StatusNotFound},
-	}, scope.UsersRead), func(ctx context.Context, in *listUsersInput) (*listUsersOutput, error) {
+	huma.Register(api, requireScope(
+		huma.Operation{
+			OperationID: "listUsers",
+			Method:      http.MethodGet,
+			Path:        "/api/v2/tailnet/{tailnet}/users",
+			Summary:     "List users",
+			Tags:        usersTags,
+			Security:    security,
+			Errors: []int{
+				http.StatusUnauthorized,
+				http.StatusForbidden,
+				http.StatusNotFound,
+			},
+		},
+		scope.UsersRead,
+	), func(ctx context.Context, in *listUsersInput) (*listUsersOutput, error) {
 		err := requireDefaultTailnet(in.Tailnet)
 		if err != nil {
 			return nil, err
@@ -111,9 +128,20 @@ func registerUsers(api huma.API, b Backend) {
 			return nil, huma.Error500InternalServerError("listing users", err)
 		}
 
+		ids := make([]types.UserID, len(users))
+		for i := range users {
+			ids[i] = types.UserID(users[i].ID)
+		}
+
+		// One snapshot for every user, so the list shows one moment.
+		owned := b.State.ListNodesByUsers(ids)
+
 		out.Body.Users = make([]User, 0, len(users))
 		for i := range users {
-			out.Body.Users = append(out.Body.Users, userFromView(b, users[i].View()))
+			out.Body.Users = append(
+				out.Body.Users,
+				userFromView(users[i].View(), owned[ids[i]]),
+			)
 		}
 
 		return out, nil
@@ -145,8 +173,8 @@ func matchesMember(filter string) bool {
 
 // userFromView maps a Headscale user onto the Tailscale User through the
 // UserView accessors. deviceCount, lastSeen, and currentlyConnected are
-// aggregated from the user's nodes in the NodeStore.
-func userFromView(b Backend, view types.UserView) User {
+// aggregated from nodes, the user's nodes in one NodeStore snapshot.
+func userFromView(view types.UserView, nodes views.Slice[types.NodeView]) User {
 	u := User{
 		ID:            strconv.FormatUint(uint64(view.ID()), 10),
 		DisplayName:   view.Display(),
@@ -159,7 +187,6 @@ func userFromView(b Backend, view types.UserView) User {
 		Status:        userStatusActive,
 	}
 
-	nodes := b.State.ListNodesByUser(types.UserID(view.ID()))
 	u.DeviceCount = nodes.Len()
 
 	for _, node := range nodes.All() {

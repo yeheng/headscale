@@ -68,20 +68,20 @@ in
     type = lib.types.listOf t.prefix;
     default = [ ];
     description = ''
-      The CIDRs of reverse proxies whose `True-Client-IP`, `X-Real-IP` and `X-Forwarded-For` headers are honoured. Empty ignores those headers. Set without a proxy in front, clients can spoof their source IP in logs and the `ip:publicAddress` posture attribute.
+      The CIDRs of reverse proxies whose `X-Forwarded-For` header is honoured, read from the right past these CIDRs. Empty ignores it. Set without a proxy in front, clients can spoof their source IP in logs and the `ip:publicAddress` posture attribute.
     '';
     example = [
       "192.0.2.10/32"
       "2001:db8::10/128"
     ];
   };
-  disable_check_updates = lib.mkOption {
+  check_updates = lib.mkOption {
     type = lib.types.bool;
-    default = false;
+    default = true;
     description = ''
-      Skips the check for a newer headscale release that commands make at start.
+      Checks for a newer headscale release when `serve` and `version` start.
     '';
-    example = true;
+    example = false;
   };
   noise = {
     private_key_path = lib.mkOption {
@@ -208,6 +208,14 @@ in
     };
   };
   node = {
+    device_approval = lib.mkOption {
+      type = lib.types.bool;
+      default = false;
+      description = ''
+        Makes each new device wait for an administrator's approval before it joins the tailnet. Devices registered by hand or with a pre-approved auth key are approved at once.
+      '';
+      example = true;
+    };
     expiry = lib.mkOption {
       type = t.duration;
       default = "0s";
@@ -321,7 +329,7 @@ in
         type = lib.types.str;
         default = "";
         description = ''
-          The server's public IPv4 address, published in the DERP map so clients reach it without DNS. Empty publishes none.
+          The server's public IPv4 address. Clients connect to it instead of resolving the `server_url` hostname. Empty leaves them to DNS.
         '';
         example = "198.51.100.1";
       };
@@ -329,11 +337,11 @@ in
         type = lib.types.str;
         default = "";
         description = ''
-          The server's public IPv6 address, published in the DERP map so clients reach it without DNS. Empty publishes none.
+          The server's public IPv6 address, used like `derp.server.ipv4`.
         '';
         example = "2001:db8::1";
       };
-      automatically_add_embedded_derp_region = lib.mkOption {
+      add_region_to_map = lib.mkOption {
         type = lib.types.bool;
         default = true;
         description = ''
@@ -366,19 +374,11 @@ in
         "/etc/headscale/derp.yaml"
       ];
     };
-    auto_update_enabled = lib.mkOption {
-      type = lib.types.bool;
-      default = true;
-      description = ''
-        Reloads `derp.urls` and `derp.paths` every `derp.update_frequency`.
-      '';
-      example = false;
-    };
-    update_frequency = lib.mkOption {
+    refresh_interval = lib.mkOption {
       type = t.duration;
       default = "3h";
       description = ''
-        How often `derp.auto_update_enabled` reloads the DERP map. Zero disables reloading.
+        How often `derp.urls` and `derp.paths` are reloaded. Zero disables reloading.
       '';
       example = "24h";
     };
@@ -769,13 +769,13 @@ in
 
           One of:
 
-          - `HTTP-01`: Has the CA fetch a token over HTTP on port 80, answered on `tls.acme.http_listen`. TLS-ALPN-01 on `listen_addr` stays enabled too.
+          - `HTTP-01`: Has the CA fetch a token over HTTP on port 80, answered on `tls.acme.http_listen_addr`. TLS-ALPN-01 on `listen_addr` stays enabled too.
           - `TLS-ALPN-01`: Has the CA check a special certificate on port 443, answered on `listen_addr`, which must be reachable there.
           - `DNS-01`: Has the CA look up a TXT record, which headscale writes through `dns.challenge.provider`. It needs no open port.
         '';
         example = "TLS-ALPN-01";
       };
-      http_listen = lib.mkOption {
+      http_listen_addr = lib.mkOption {
         type = t.listenAddr;
         default = ":http";
         description = ''
@@ -812,11 +812,11 @@ in
     };
   };
   oidc = {
-    only_start_if_oidc_is_available = lib.mkOption {
+    require_provider_at_startup = lib.mkOption {
       type = lib.types.bool;
       default = true;
       description = ''
-        Stops startup when the provider cannot be reached. False starts without OIDC, with CLI-based registration.
+        Stops startup when the provider cannot be reached. False starts without OIDC, with CLI-based registration, until the next restart.
       '';
       example = false;
     };
@@ -884,7 +884,7 @@ in
         "example.com"
       ];
     };
-    allowed_users = lib.mkOption {
+    allowed_emails = lib.mkOption {
       type = lib.types.listOf lib.types.str;
       default = [ ];
       description = ''
@@ -904,11 +904,11 @@ in
         "headscale-users"
       ];
     };
-    email_verified_required = lib.mkOption {
+    require_verified_email = lib.mkOption {
       type = lib.types.bool;
       default = true;
       description = ''
-        Trusts an email only when the provider marks it verified: an unverified one fails `oidc.allowed_domains` and `oidc.allowed_users` and is not copied to the user. Turn it off for a provider that does not send `email_verified`.
+        Trusts an email only when the provider marks it verified: an unverified one fails `oidc.allowed_domains` and `oidc.allowed_emails` and is not copied to the user. Turn it off for a provider that does not send `email_verified`.
       '';
       example = false;
     };
@@ -977,11 +977,11 @@ in
       '';
       example = true;
     };
-    check_versions = lib.mkOption {
+    check_client_versions = lib.mkOption {
       type = lib.types.bool;
       default = true;
       description = ''
-        Reads the newest stable Tailscale client from https://pkgs.tailscale.com/stable/?mode=json at start and every six hours, for the `updateAvailable` of a node in the API. Set it to false for a server that must not call out, or that cannot reach the internet; `updateAvailable` is then always false. `disable_check_updates` is about Headscale's own version and does not change it.
+        Reads the newest stable Tailscale client from https://pkgs.tailscale.com/stable/?mode=json at start and every six hours, for the `updateAvailable` of a node in the API. Set it to false for a server that must not call out, or that cannot reach the internet; `updateAvailable` is then always false. `check_updates` is about Headscale's own version and does not change it.
       '';
       example = false;
     };
@@ -1015,6 +1015,24 @@ in
         example = [
           "https://admin.example.com"
         ];
+      };
+    };
+    rate_limit = {
+      requests = lib.mkOption {
+        type = lib.types.int;
+        default = 100;
+        description = ''
+          The target number of requests per `window`. 0 turns the limit off.
+        '';
+        example = 300;
+      };
+      window = lib.mkOption {
+        type = t.duration;
+        default = "10s";
+        description = ''
+          At least 1s. The server estimates the sliding count from the current window and a weighted share of the previous one.
+        '';
+        example = "1m";
       };
     };
   };

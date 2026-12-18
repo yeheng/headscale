@@ -86,7 +86,11 @@ func TestAPIv2TokenRuleRefusals(t *testing.T) {
 
 	st, body := apiPost(t, keys, tok, map[string]any{})
 	assert.Equal(t, http.StatusBadRequest, st)
-	assert.JSONEq(t, `{"message":"tailnet-owned auth key must have tags set","status":400}`, string(body))
+	assert.JSONEq(
+		t,
+		`{"message":"tailnet-owned auth key must have tags set","status":400}`,
+		string(body),
+	)
 
 	_, secret = createClient(t, baseURL, admin, []string{"oauth_keys"}, nil)
 	tok = tokenFor(t, baseURL, secret)
@@ -95,7 +99,11 @@ func TestAPIv2TokenRuleRefusals(t *testing.T) {
 		KeyType: "client", Scopes: []string{"oauth_keys", "devices:core:read", "all"},
 	})
 	assert.Equal(t, http.StatusForbidden, st)
-	assert.JSONEq(t, `{"message":"actor cannot set scopes: [devices:core:read all]","status":403}`, string(body))
+	assert.JSONEq(
+		t,
+		`{"message":"actor cannot set scopes: [devices:core:read all]","status":403}`,
+		string(body),
+	)
 }
 
 // TestAPIv2OAuthClientSoftDelete: DELETE revokes an OAuth client rather than
@@ -171,7 +179,10 @@ func TestAPIv2ACLIfMatchConcurrent(t *testing.T) {
 
 	for i := range writers {
 		wg.Go(func() {
-			body := fmt.Sprintf(`{"hosts":{"h":"100.64.0.%d"},"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`, i+1)
+			body := fmt.Sprintf(
+				`{"hosts":{"h":"100.64.0.%d"},"acls":[{"action":"accept","src":["*"],"dst":["*:*"]}]}`,
+				i+1,
+			)
 			codes[i] = setACL(t, api, body, "application/json", "If-Match: "+etag).Code
 		})
 	}
@@ -204,31 +215,39 @@ func TestAPIv2DeviceTagsEmptyIsNoChange(t *testing.T) {
 	e := newDeviceTestEnv(t)
 	target := "/api/v2/device/" + e.deviceID + "/tags"
 
-	require.Equal(t, http.StatusOK, e.api.Post(target, map[string]any{"tags": []string{"tag:ci"}}).Code)
+	require.Equal(
+		t,
+		http.StatusOK,
+		e.api.Post(target, map[string]any{"tags": []string{"tag:ci"}}).Code,
+	)
 
 	for _, body := range []string{`{"tags":[]}`, `{"tags":null}`} {
-		resp := e.api.Post(target, "Content-Type: application/json", strings.NewReader(body))
+		resp := e.api.Post(
+			target,
+			"Content-Type: application/json",
+			strings.NewReader(body),
+		)
 		assert.Equalf(t, http.StatusOK, resp.Code, "%s: %s", body, resp.Body)
 		assert.Equal(t, []string{"tag:ci"}, e.srvNode(t).Tags().AsSlice(), body)
 	}
 }
 
-// TestAPIv2DeviceDeauthorizeRefused documents an intentional difference from Tailscale.
-//
-// Tailscale: POST /device/{id}/authorized with false answers 200 and the
-// device reads back authorized=false (probe-J J17); it is cut off until
-// approved again.
-//
-// Headscale: 400, and the device stays authorized. Headscale has no device
-// approval, so there is no state to put it in; answering 200 would let a
-// caller believe the device is fenced off when it is not. Device approval is
-// juanfont/headscale#2176; when it lands this should follow Tailscale.
-func TestAPIv2DeviceDeauthorizeRefused(t *testing.T) {
+// Device approval can be off and an administrator can still deauthorize an
+// existing device (probe-V J17, juanfont/headscale#2176).
+func TestAPIv2DeviceDeauthorize(t *testing.T) {
 	e := newDeviceTestEnv(t)
+	require.True(t, getDevice(t, e.api, e.deviceID).Authorized)
 
-	resp := e.api.Post("/api/v2/device/"+e.deviceID+"/authorized", map[string]any{"authorized": false})
-	assert.Equal(t, http.StatusBadRequest, resp.Code)
-	assert.True(t, getDevice(t, e.api, e.deviceID).Authorized)
+	resp := e.api.Post(
+		"/api/v2/device/"+e.deviceID+"/authorized",
+		map[string]any{"authorized": false},
+	)
+	assert.Equalf(t, http.StatusOK, resp.Code, "body: %s", resp.Body)
+	assert.False(
+		t,
+		getDevice(t, e.api, e.deviceID).Authorized,
+		"GET must reflect the administrator's decision",
+	)
 }
 
 // TestAPIv2DeviceOneExitPrefix documents an intentional difference from Tailscale.
@@ -246,13 +265,26 @@ func TestAPIv2DeviceOneExitPrefix(t *testing.T) {
 	e := newDeviceTestEnv(t)
 
 	for _, prefix := range []string{"0.0.0.0/0", "::/0"} {
-		resp := e.api.Post("/api/v2/device/"+e.deviceID+"/routes", map[string]any{"routes": []string{prefix}})
+		resp := e.api.Post(
+			"/api/v2/device/"+e.deviceID+"/routes",
+			map[string]any{"routes": []string{prefix}},
+		)
 		require.Equalf(t, http.StatusOK, resp.Code, "%s", resp.Body)
 
 		var dr apiv2.DeviceRoutes
 		require.NoError(t, json.Unmarshal(resp.Body.Bytes(), &dr))
-		assert.ElementsMatch(t, []string{"0.0.0.0/0", "::/0"}, dr.Enabled, prefix)
-		assert.ElementsMatch(t, []string{"0.0.0.0/0", "::/0"}, approvedRouteStrings(e.srvNode(t)), prefix)
+		assert.ElementsMatch(
+			t,
+			[]string{"0.0.0.0/0", "::/0"},
+			dr.Enabled,
+			prefix,
+		)
+		assert.ElementsMatch(
+			t,
+			[]string{"0.0.0.0/0", "::/0"},
+			approvedRouteStrings(e.srvNode(t)),
+			prefix,
+		)
 	}
 }
 
@@ -277,7 +309,14 @@ func TestAPIv2KeyDescription(t *testing.T) {
 	assert.Equal(t, http.StatusUnprocessableEntity, resp.Code)
 
 	for _, desc := range []string{"a.b", "a:b", "a@b", "ünï"} {
-		key := createKey(t, api, apiv2.CreateKeyRequest{Description: desc, Capabilities: taggedCaps("tag:test")})
+		key := createKey(
+			t,
+			api,
+			apiv2.CreateKeyRequest{
+				Description:  desc,
+				Capabilities: taggedCaps("tag:test"),
+			},
+		)
 		assert.Equal(t, desc, key.Description)
 	}
 }

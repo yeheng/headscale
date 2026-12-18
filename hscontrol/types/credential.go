@@ -9,10 +9,12 @@ import (
 type CredentialKind string
 
 const (
-	CredentialAPIKey      CredentialKind = "api"
-	CredentialPreAuthKey  CredentialKind = "authkey"
-	CredentialOAuthClient CredentialKind = "oauth_client" //nolint:gosec // discriminator value, not a credential
-	CredentialOAuthToken  CredentialKind = "oauth_token"  //nolint:gosec // discriminator value, not a credential
+	CredentialAPIKey     CredentialKind = "api"
+	CredentialPreAuthKey CredentialKind = "authkey"
+	//nolint:gosec // discriminator value, not a credential
+	CredentialOAuthClient CredentialKind = "oauth_client"
+	//nolint:gosec // discriminator value, not a credential
+	CredentialOAuthToken CredentialKind = "oauth_token"
 )
 
 // credentialPrefix is a spelling that authentication accepts for a kind.
@@ -151,9 +153,10 @@ type Credential struct {
 	Scopes []string `gorm:"serializer:json"`
 	Tags   []string `gorm:"serializer:json"`
 
-	Reusable  bool
-	Ephemeral bool `gorm:"default:false"`
-	Used      bool `gorm:"default:false"`
+	Reusable    bool
+	Ephemeral   bool `gorm:"default:false"`
+	Preapproved bool `gorm:"not null;default:false"`
+	Used        bool `gorm:"default:false"`
 
 	LastSeen *time.Time
 
@@ -203,6 +206,7 @@ func (pak *PreAuthKey) AsCredential() *Credential {
 		Description:     pak.Description,
 		Reusable:        pak.Reusable,
 		Ephemeral:       pak.Ephemeral,
+		Preapproved:     pak.Preapproved,
 		Used:            pak.Used,
 		Tags:            pak.Tags,
 		CreatedByToken:  pak.CreatedByToken,

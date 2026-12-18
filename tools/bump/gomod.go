@@ -53,12 +53,14 @@ func saveModState(r *repo) (modState, error) {
 }
 
 func (s modState) restore(r *repo) error {
-	err := os.WriteFile(r.path("go.mod"), s.mod, 0o644) //nolint:gosec // tracked source file
+	//nolint:gosec // tracked source file
+	err := os.WriteFile(r.path("go.mod"), s.mod, 0o644)
 	if err != nil {
 		return fmt.Errorf("restoring go.mod: %w", err)
 	}
 
-	err = os.WriteFile(r.path("go.sum"), s.sum, 0o644) //nolint:gosec // tracked source file
+	//nolint:gosec // tracked source file
+	err = os.WriteFile(r.path("go.sum"), s.sum, 0o644)
 	if err != nil {
 		return fmt.Errorf("restoring go.sum: %w", err)
 	}
@@ -103,7 +105,8 @@ func tailscaleAtom(ctx context.Context, r *repo) (string, error) {
 		return "", err
 	}
 
-	if _, err := r.nixRun(ctx, "go", "get", modTailscale+"@main"); err != nil { //nolint:noinlineerr
+	//nolint:noinlineerr
+	if _, err := r.nixRun(ctx, "go", "get", modTailscale+"@main"); err != nil {
 		return "", err
 	}
 
@@ -117,12 +120,14 @@ func tailscaleAtom(ctx context.Context, r *repo) (string, error) {
 		return "", err
 	}
 
-	if _, err := r.nixRun(ctx, "go", "get", modGvisor+"@"+gvisor); err != nil { //nolint:noinlineerr
+	//nolint:noinlineerr
+	if _, err := r.nixRun(ctx, "go", "get", modGvisor+"@"+gvisor); err != nil {
 		return "", err
 	}
 
 	// A separate module with ordinary release tags, so -u is correct.
-	if _, err := r.nixRun(ctx, "go", "get", "-u", modTSClient); err != nil { //nolint:noinlineerr
+	//nolint:noinlineerr
+	if _, err := r.nixRun(ctx, "go", "get", "-u", modTSClient); err != nil {
 		return "", err
 	}
 
@@ -154,7 +159,14 @@ func sqliteAtom(ctx context.Context, r *repo) (string, error) {
 
 	// One invocation: resolving them separately lets MVS see an inconsistent
 	// intermediate state.
-	if _, err := r.nixRun(ctx, "go", "get", modLibc+"@"+libc, modSqlite+"@"+latest); err != nil { //nolint:noinlineerr
+	//nolint:noinlineerr
+	if _, err := r.nixRun(
+		ctx,
+		"go",
+		"get",
+		modLibc+"@"+libc,
+		modSqlite+"@"+latest,
+	); err != nil {
 		return "", err
 	}
 
@@ -239,7 +251,8 @@ func moduleAtom(path string) func(context.Context, *repo) (string, error) {
 			return "", nil
 		}
 
-		if _, err := r.nixRun(ctx, "go", "get", "-u", path+"@"+want); err != nil { //nolint:noinlineerr
+		//nolint:noinlineerr
+		if _, err := r.nixRun(ctx, "go", "get", "-u", path+"@"+want); err != nil {
 			return "", err
 		}
 
@@ -336,8 +349,14 @@ func checkLockstep(ctx context.Context, r *repo) error {
 		}
 
 		if got != want {
-			return fmt.Errorf("%w: %s requires %s %s, go.mod resolved %s",
-				errLockstepDrift, p.owner, p.dep, want, got)
+			return fmt.Errorf(
+				"%w: %s requires %s %s, go.mod resolved %s",
+				errLockstepDrift,
+				p.owner,
+				p.dep,
+				want,
+				got,
+			)
 		}
 	}
 
@@ -427,7 +446,10 @@ func checkDowngrades(before, after *modfile.File) error {
 		}
 
 		if semver.Compare(req.Mod.Version, old) < 0 {
-			lowered = append(lowered, fmt.Sprintf("%s %s -> %s", req.Mod.Path, old, req.Mod.Version))
+			lowered = append(
+				lowered,
+				fmt.Sprintf("%s %s -> %s", req.Mod.Path, old, req.Mod.Version),
+			)
 		}
 	}
 
@@ -438,7 +460,9 @@ func checkDowngrades(before, after *modfile.File) error {
 	return nil
 }
 
-var errToolchainAhead = errors.New("dependencies require a newer Go than the devShell provides")
+var errToolchainAhead = errors.New(
+	"dependencies require a newer Go than the devShell provides",
+)
 
 // checkToolchain catches a dependency that dragged go.mod's go directive above
 // the pinned toolchain.
@@ -464,8 +488,12 @@ func checkToolchain(ctx context.Context, r *repo) error {
 	}
 
 	if semver.Compare("v"+want, "v"+have) > 0 {
-		return fmt.Errorf("%w: go.mod now requires go %s, the devShell provides %s",
-			errToolchainAhead, want, have)
+		return fmt.Errorf(
+			"%w: go.mod now requires go %s, the devShell provides %s",
+			errToolchainAhead,
+			want,
+			have,
+		)
 	}
 
 	return nil
@@ -547,7 +575,8 @@ func applyGoMod(ctx context.Context, r *repo) (change, error) {
 		return change{Empty: true, Drops: drops}, nil
 	}
 
-	if _, err := r.nixRun(ctx, "go", "run", "./cmd/vendorhash", "update"); err != nil { //nolint:noinlineerr
+	//nolint:noinlineerr
+	if _, err := r.nixRun(ctx, "go", "run", "./cmd/vendorhash", "update"); err != nil {
 		return change{}, err
 	}
 

@@ -130,6 +130,18 @@ Includes all [personal (untagged) devices](registration.md/#identity-model).
 }
 ```
 
+In `tagOwners`, `autogroup:member` lets every current and future Headscale user assign the tag when registering or
+reauthenticating a device. Only use it for tags whose access you trust every member to have. Once tagged, the device
+loses its user identity and no longer matches `autogroup:member` in access rules.
+
+```json title="Allow every member to register a service"
+{
+  "tagOwners": {
+    "tag:service": ["autogroup:member"]
+  }
+}
+```
+
 ### [`autogroup:tagged`](https://tailscale.com/docs/reference/targets-and-selectors#autogrouptagged)
 
 Includes all devices that [have at least one tag](registration.md/#identity-model).
@@ -143,6 +155,18 @@ Includes all devices that [have at least one tag](registration.md/#identity-mode
       "ip": ["9090"]
     }
   ]
+}
+```
+
+In `tagOwners`, `autogroup:tagged` lets any already tagged device or credential apply the listed tag.
+For example, every tagged auth key can register a device with `tag:agent` under this policy.
+A user cannot request a first tag this way.
+
+```json title="Allow tagged identities to apply tag:agent"
+{
+  "tagOwners": {
+    "tag:agent": ["autogroup:tagged"]
+  }
 }
 ```
 
@@ -244,7 +268,7 @@ configuration and attributes. At least the following node attributes are current
   "nodeAttrs": [
     {
       // Enable MagicDNS AAAA records for all nodes
-      "target": ["*"]
+      "target": ["*"],
       "attr": ["magicdns-aaaa"]
     }
   ]

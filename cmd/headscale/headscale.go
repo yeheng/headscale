@@ -18,7 +18,9 @@ func main() {
 	consoleLog(zerolog.InfoLevel)
 
 	env := command.OSEnv()
-	env.Releases = releases("https://api.github.com/repos/juanfont/headscale/tags?per_page=100")
+	env.Releases = releases(
+		"https://api.github.com/repos/juanfont/headscale/tags?per_page=100",
+	)
 
 	os.Exit(command.Run(cli.Tree(), os.Args[1:], env))
 }
@@ -46,7 +48,8 @@ func releases(url string) func(context.Context) ([]string, error) {
 		defer resp.Body.Close()
 
 		if resp.StatusCode != http.StatusOK {
-			return nil, errors.Join(errReleases, errors.New(resp.Status)) //nolint:err113 // GitHub's status
+			//nolint:err113 // GitHub's status
+			return nil, errors.Join(errReleases, errors.New(resp.Status))
 		}
 
 		var tags []struct{ Name string }

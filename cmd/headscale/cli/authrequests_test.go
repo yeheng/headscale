@@ -90,11 +90,14 @@ func requestsAt(tb testing.TB, f *fixture, reg, ssh types.AuthID) {
 		)
 		require.NoError(tb, err)
 
-		n, _, err := st.HandleNodeFromPreAuthKey(tailcfg.RegisterRequest{
-			Auth:     &tailcfg.RegisterResponseAuth{AuthKey: k.Key},
-			NodeKey:  key.NewNode().Public(),
-			Hostinfo: &tailcfg.Hostinfo{Hostname: name},
-		}, key.NewMachine().Public())
+		n, _, err := st.HandleNodeFromPreAuthKey(
+			tailcfg.RegisterRequest{
+				Auth:     &tailcfg.RegisterResponseAuth{AuthKey: k.Key},
+				NodeKey:  key.NewNode().Public(),
+				Hostinfo: &tailcfg.Hostinfo{Hostname: name},
+			},
+			key.NewMachine().Public(),
+		)
 		require.NoError(tb, err)
 
 		nodes[i] = n.ID()
@@ -248,6 +251,22 @@ const (
 )
 
 var authRegisterCases = []cliCase{
+	{
+		name: "the administrator's registration approves the device",
+		args: "auth register " + exampleID + " alice",
+		setup: func(tb testing.TB, f *fixture) {
+			tb.Helper()
+			f.srv.State().SetDeviceApprovalForTesting(true)
+		},
+		stdout: "Node 3 (newlaptop) registered to User 1 (alice).\n",
+		check: func(tb testing.TB, f *fixture, _ result) {
+			tb.Helper()
+
+			n, ok := f.srv.State().GetNodeByID(3)
+			require.True(tb, ok)
+			require.True(tb, n.Approved())
+		},
+	},
 	{
 		name:   "the example: a node for alice",
 		args:   `auth register "$id" alice`,
@@ -710,8 +729,16 @@ func idCases(cmd, after string) []cliCase {
 	}
 
 	return []cliCase{
-		refused("the prefix alone", "hskey-authreq-", "Error: <auth-id> "+notAuthID),
-		refused("an ID", "12", "Error: <auth-id> "+notAuthID),
+		refused(
+			"the prefix alone",
+			"hskey-authreq-",
+			"Error: <auth-id> "+notAuthID,
+		),
+		refused(
+			"an ID",
+			"12",
+			"Error: <auth-id> "+notAuthID,
+		),
 		refused(
 			"upper case",
 			strings.ToUpper(exampleID),
@@ -727,14 +754,46 @@ func idCases(cmd, after string) []cliCase {
 			"hskey-authreq-hskey-api-ab12cd345678-S3cr3t",
 			"Error: <auth-id> "+notAuthID,
 		),
-		refused("a dot", exampleID+".def", "Error: <auth-id> "+notAuthID),
-		refused("a parenthesis", exampleID+")", "Error: <auth-id> "+notAuthID),
-		refused("a slash", exampleID+"/", "Error: <auth-id> "+notAuthID),
-		refused("a query", exampleID+"?x=1", "Error: <auth-id> "+notAuthID),
-		refused("a fragment", exampleID+"#f", "Error: <auth-id> "+notAuthID),
-		refused("a space", "'"+exampleID+" x'", "Error: <auth-id> "+notAuthID),
-		refused("a line break", exampleID+"\nx", "Error: <auth-id> "+notAuthID),
-		refused("a letter beyond ASCII", exampleID+"é", "Error: <auth-id> "+notAuthID),
+		refused(
+			"a dot",
+			exampleID+".def",
+			"Error: <auth-id> "+notAuthID,
+		),
+		refused(
+			"a parenthesis",
+			exampleID+")",
+			"Error: <auth-id> "+notAuthID,
+		),
+		refused(
+			"a slash",
+			exampleID+"/",
+			"Error: <auth-id> "+notAuthID,
+		),
+		refused(
+			"a query",
+			exampleID+"?x=1",
+			"Error: <auth-id> "+notAuthID,
+		),
+		refused(
+			"a fragment",
+			exampleID+"#f",
+			"Error: <auth-id> "+notAuthID,
+		),
+		refused(
+			"a space",
+			"'"+exampleID+" x'",
+			"Error: <auth-id> "+notAuthID,
+		),
+		refused(
+			"a line break",
+			exampleID+"\nx",
+			"Error: <auth-id> "+notAuthID,
+		),
+		refused(
+			"a letter beyond ASCII",
+			exampleID+"é",
+			"Error: <auth-id> "+notAuthID,
+		),
 		refused(
 			"ten thousand characters",
 			"hskey-authreq-"+strings.Repeat("0", 10000),
